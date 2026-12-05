@@ -66,7 +66,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 <main id="app"><div class="card">Loading the league…</div></main>
 <footer>League data from Fleaflicker, league 168980. Updated <span id="updated"></span>.</footer>
 <script>
-const TABS=[["home","Home"],["standings","Standings"],["champions","Champions"],["managers","Managers"],["records","Records"],["drafts","Drafts"],["rosters","Rosters"],["rules","Rules"]];
+const TABS=[["home","Home"],["standings","Standings"],["champions","Champions"],["managers","Managers"],["records","Records"],["drafts","Drafts"],["rosters","Rosters"],["trades","Trades"],["picks","Picks"],["rules","Rules"]];
 const D={};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
@@ -138,6 +138,31 @@ rosters(){
   const order={QB:1,RB:2,WR:3,TE:4,K:5,DL:6,EDR:6,IL:7,LB:8,DB:9,CB:10,S:11};
   return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${R.map(r=>`<div class="card"><h2 class="team">${logo(r.logo,r.name)} ${esc(r.name)}</h2><table>${[...r.players].sort((a,b)=>(order[a.pos]||20)-(order[b.pos]||20)).map(p=>`<tr><td>${esc(p.pos)}</td><td>${esc(p.name)}</td><td class="muted">${esc(p.nfl||"")}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
 },
+trades(){
+  const T=D.trades||[];
+  if(!T.length) return `<div class="card">No trades found yet.</div>`;
+  const ys=[...new Set(T.map(t=>t.season))].sort((a,b)=>b-a);
+  const y=D.sel.trades&&ys.includes(D.sel.trades)?D.sel.trades:ys[0];
+  const item=g=>g.kind==="pick"?`${g.season} round ${g.round} pick`:`<b>${esc(g.name)}</b> <span class="muted">${esc(g.pos||"")}</span>`;
+  const list=T.filter(t=>t.season===y).map(t=>`<div class="game"><div class="tag">${new Date(t.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</div>${t.sides.map(sd=>`<div class="row" style="display:block"><span>${esc(sd.name)} got</span><br>${sd.get.map(item).join("<br>")||'<span class="muted">nothing listed</span>'}</div>`).join("")}</div>`).join("");
+  const oldest=T[T.length-1].date.slice(0,4);
+  return `<div class="card"><h2>Trades ${seasonPicker("pickTrades",y,ys)}</h2><div class="games">${list}</div><p class="muted">${T.length} trades back to ${oldest} so far. Seasons run March to February.</p></div>`;
+},
+picks(){
+  const P=(D.picks||{}).picks||[];
+  if(!P.length) return `<div class="card">No future picks found yet.</div>`;
+  const ys=D.picks.seasons;
+  const y=D.sel.picks&&ys.includes(D.sel.picks)?D.sel.picks:ys[0];
+  const cur=D.league.current;
+  const tn=(id,fb)=>((D.teams[cur]||{})[id]||{}).name||fb||("Team "+id);
+  const inY=P.filter(p=>p.season===y);
+  const traded=inY.filter(p=>p.traded);
+  const own={};inY.forEach(p=>{const o=own[p.owner]||(own[p.owner]={id:p.owner,name:tn(p.owner,p.ownerName),n:0,early:0});o.n++;if(p.round<=3)o.early++});
+  const sum=Object.values(own).sort((a,b)=>b.early-a.early||b.n-a.n||a.name.localeCompare(b.name)).map(o=>`<tr><td>${esc(o.name)}</td><td class="n">${o.early}</td><td class="n">${o.n}</td></tr>`).join("");
+  const tr=traded.map(p=>`<tr><td class="n">${p.round}</td><td>${esc(tn(p.from,p.fromName))}</td><td>${esc(tn(p.owner,p.ownerName))}</td></tr>`).join("");
+  return `<div class="card"><h2>Traded picks ${seasonPicker("pickPicks",y,ys)}</h2>${traded.length?`<div class="scroll"><table><tr><th class="n">Round</th><th>Original team</th><th>Now owned by</th></tr>${tr}</table></div>`:'<p class="muted">No picks in this draft have changed hands.</p>'}</div>
+  <div class="card"><h2>Picks owned in ${y}</h2><div class="scroll"><table><tr><th>Team</th><th class="n">Rounds 1 to 3</th><th class="n">All picks</th></tr>${sum}</table></div></div>`;
+},
 rules(){
   const L=D.league;
   const pos=L.positions.filter(p=>p.start).map(p=>`<tr><td>${esc(p.label)}</td><td class="n">${p.start}</td></tr>`).join("");
@@ -167,12 +192,15 @@ document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
   if(id==="pickWeek")D.sel.week=+v;
   if(id==="pickMgr")D.sel.mgr=isNaN(+v)?v:+v;
   if(id==="pickDraft")D.sel.draft=+v;
+  if(id==="pickTrades")D.sel.trades=+v;
+  if(id==="pickPicks")D.sel.picks=+v;
   render()});
 window.addEventListener("hashchange",render);
 (async()=>{
   try{
     const [league,teams,seasons,managers,records,drafts,rosters,version]=await Promise.all(["league","teams","seasons","managers","records","drafts","rosters","version"].map(j));
-    Object.assign(D,{league,teams,seasons,managers,records,drafts,rosters,sel:{}});
+    const [trades,picks]=await Promise.all(["trades","picks"].map(n=>j(n).catch(()=>null)));
+    Object.assign(D,{league,teams,seasons,managers,records,drafts,rosters,trades:trades||[],picks:picks||{seasons:[],picks:[]},sel:{}});
     D.mgrById=Object.fromEntries(managers.managers.map(m=>[m.id,m]));
     document.getElementById("updated").textContent=new Date(version.built).toLocaleString();
     render();
