@@ -101,7 +101,7 @@ champions(){
     return `<div class="champ"><span class="yr">${y}</span><div>${teamCell(y,s.champion)}${s.platform==="Yahoo"?`<span class="pill">Yahoo</span>`:""}<div class="own" style="margin-top:6px">Beat ${esc(team(y,s.runnerUp).name)} in the final${s.third?` · 3rd: ${esc(team(y,s.third).name)}`:""}</div></div></div>`}).join("");
   const tally=D.managers.managers.filter(m=>m.titles.length).map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${m.titles.length}</td><td>${m.titles.join(", ")}</td></tr>`).join("");
   return `<div class="card"><h2>Champions</h2><div class="grid">${rows}</div></div>
-  <div class="card"><h2>Titles by manager</h2><table><tr><th>Manager</th><th class="n">Titles</th><th>Seasons</th></tr>${tally}</table><p class="muted">Counts the Fleaflicker years, 2015 on, until the Yahoo teams are matched to their managers.</p></div>`;
+  <div class="card"><h2>Titles by manager</h2><table><tr><th>Manager</th><th class="n">Titles</th><th>Seasons</th></tr>${tally}</table><p class="muted">Yahoo years, 2009 to 2014, count only for managers matched to their Yahoo teams so far.</p></div>`;
 },
 managers(){
   const ms=D.managers.managers;
@@ -111,7 +111,7 @@ managers(){
   const h=D.managers.h2h;
   const opp=ms.filter(o=>o.id!=me&&h[me+"|"+o.id]).map(o=>{const r=h[me+"|"+o.id];return `<tr><td>${esc(o.name)}</td><td class="n ${r.w>r.l?"W":r.w<r.l?"L":""}">${r.w}-${r.l}${r.t?"-"+r.t:""}</td><td class="n">${fmt(r.pf)}</td><td class="n">${fmt(r.pa)}</td></tr>`}).join("");
   return `<div class="card"><h2>All-time managers</h2><div class="scroll"><table><tr><th>Manager</th><th class="n">Seasons</th><th class="n">Record</th><th class="n">Pct</th><th class="n">Playoffs</th><th class="n">Titles</th><th class="n">Points</th></tr>${rows}</table></div></div>
-  <div class="card"><h2>Head to head <select id="pickMgr">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id==me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></h2><div class="scroll"><table><tr><th>Opponent</th><th class="n">Record</th><th class="n">Points for</th><th class="n">Points against</th></tr>${opp}</table></div><p class="muted">Regular season and playoffs, consolation games left out.</p></div>`;
+  <div class="card"><h2>Head to head <select id="pickMgr">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id==me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></h2><div class="scroll"><table><tr><th>Opponent</th><th class="n">Record</th><th class="n">Points for</th><th class="n">Points against</th></tr>${opp}</table></div><p class="muted">Head to head covers 2015 on, regular season and playoffs, consolation games left out. Manager totals include the Yahoo years for managers matched so far.</p></div>`;
 },
 records(){
   const R=D.records;
