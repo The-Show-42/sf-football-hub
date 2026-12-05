@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S&amp;F Football</title>
-<meta name="description" content="Showler &amp; Friends dynasty fantasy football, est. 2015: standings, champions, records, drafts and rosters.">
+<meta name="description" content="Showler &amp; Friends fantasy football since 2009, dynasty since 2014: standings, champions, records, drafts and rosters.">
 <meta name="theme-color" content="#101820">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
@@ -60,11 +60,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 </head>
 <body>
 <header>
-  <div class="mast"><h1>S&amp;F Football</h1><span class="sub">Showler &amp; Friends · Dynasty · Est. 2015</span></div>
+  <div class="mast"><h1>S&amp;F Football</h1><span class="sub">Showler &amp; Friends · Dynasty · Est. 2009</span></div>
   <nav id="nav"></nav>
 </header>
 <main id="app"><div class="card">Loading the league…</div></main>
-<footer>League data from Fleaflicker, league 168980. Updated <span id="updated"></span>.</footer>
+<footer>League data from Fleaflicker, league 168980, and Yahoo for 2009 to 2014. Updated <span id="updated"></span>.</footer>
 <script>
 const TABS=[["home","Home"],["standings","Standings"],["champions","Champions"],["managers","Managers"],["records","Records"],["drafts","Drafts"],["rosters","Rosters"],["trades","Trades"],["picks","Picks"],["rules","Rules"]];
 const D={};
@@ -92,16 +92,16 @@ standings(){
   const weeks=s.weeks.filter(w=>w.games.length);
   const wsel=D.sel.week&&weeks.find(w=>w.week==D.sel.week)?D.sel.week:(weeks.filter(w=>w.games.some(g=>g.final)).pop()||weeks[0]||{}).week;
   const wk=weeks.find(w=>w.week==wsel);
-  return `<div class="card"><h2>Standings ${seasonPicker("pickSeason",y,[...L.seasons].reverse())}</h2>${standingsTable(y)}</div>
+  return `<div class="card"><h2>Standings ${seasonPicker("pickSeason",y,[...(L.allSeasons||L.seasons)].reverse())}</h2>${standingsTable(y)}${s.platform==="Yahoo"?`<p class="muted">Played on Yahoo. # is the final finish. Only the playoff games are kept for the Yahoo years.</p>`:""}</div>
   ${wk?`<div class="card"><h2>Week <select id="pickWeek">${weeks.map(w=>`<option ${w.week==wsel?"selected":""}>${w.week}</option>`).join("")}</select></h2>${gamesGrid(y,wk.games)}</div>`:""}`;
 },
 champions(){
   const L=D.league;
-  const rows=[...L.seasons].reverse().filter(y=>D.seasons[y].complete).map(y=>{const s=D.seasons[y];
-    return `<div class="champ"><span class="yr">${y}</span><div>${teamCell(y,s.champion)}<div class="own" style="margin-top:6px">Beat ${esc(team(y,s.runnerUp).name)} in the final${s.third?` · 3rd: ${esc(team(y,s.third).name)}`:""}</div></div></div>`}).join("");
+  const rows=[...(L.allSeasons||L.seasons)].reverse().filter(y=>D.seasons[y]&&D.seasons[y].complete).map(y=>{const s=D.seasons[y];
+    return `<div class="champ"><span class="yr">${y}</span><div>${teamCell(y,s.champion)}${s.platform==="Yahoo"?`<span class="pill">Yahoo</span>`:""}<div class="own" style="margin-top:6px">Beat ${esc(team(y,s.runnerUp).name)} in the final${s.third?` · 3rd: ${esc(team(y,s.third).name)}`:""}</div></div></div>`}).join("");
   const tally=D.managers.managers.filter(m=>m.titles.length).map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${m.titles.length}</td><td>${m.titles.join(", ")}</td></tr>`).join("");
   return `<div class="card"><h2>Champions</h2><div class="grid">${rows}</div></div>
-  <div class="card"><h2>Titles by manager</h2><table><tr><th>Manager</th><th class="n">Titles</th><th>Seasons</th></tr>${tally}</table></div>`;
+  <div class="card"><h2>Titles by manager</h2><table><tr><th>Manager</th><th class="n">Titles</th><th>Seasons</th></tr>${tally}</table><p class="muted">Counts the Fleaflicker years, 2015 on, until the Yahoo teams are matched to their managers.</p></div>`;
 },
 managers(){
   const ms=D.managers.managers;
@@ -123,7 +123,7 @@ records(){
   <div class="card"><h2>Biggest blowouts</h2><div class="scroll">${g(R.blowouts,"Margin")}</div></div>
   <div class="card"><h2>Closest games</h2><div class="scroll">${g(R.closest,"Margin")}</div></div>
   <div class="card"><h2>Best records</h2><div class="scroll">${s(R.bestRecord,"Pct",r=>pct(r.w,r.l,r.t))}</div></div>
-  <div class="card"><h2>Most points in a season</h2><div class="scroll">${s(R.mostPoints,"Points",r=>fmt(r.pf))}</div></div></div>`;
+  <div class="card"><h2>Most points in a season</h2><div class="scroll">${s(R.mostPoints,"Points",r=>fmt(r.pf))}</div></div></div><p class="muted">Season records go back to 2009. Single-game records start in 2015, since only playoff scores are kept for the Yahoo years.</p>`;
 },
 drafts(){
   const ys=Object.keys(D.drafts).map(Number).sort((a,b)=>b-a);
@@ -131,7 +131,7 @@ drafts(){
   const y=D.sel.draft&&D.drafts[D.sel.draft]?D.sel.draft:ys[0];
   const picks=D.drafts[y].filter(p=>p.p);
   const rows=picks.map(p=>`<tr><td class="n">${p.r}.${String(p.s).padStart(2,"0")}</td><td class="n">${p.o}</td><td><b>${esc(p.p.name)}</b> ${p.keeper?'<span class="pill">Keeper</span>':""}</td><td>${esc(p.p.pos)}</td><td>${esc(p.p.nfl||"")}</td><td>${esc(team(y,p.team).name)}</td></tr>`).join("");
-  return `<div class="card"><h2>Draft ${seasonPicker("pickDraft",y,ys)}</h2><div class="scroll"><table><tr><th class="n">Pick</th><th class="n">Ovr</th><th>Player</th><th>Pos</th><th>NFL</th><th>Team</th></tr>${rows}</table></div></div>`;
+  return `<div class="card"><h2>Draft ${seasonPicker("pickDraft",y,ys)}</h2><div class="scroll"><table><tr><th class="n">Pick</th><th class="n">Ovr</th><th>Player</th><th>Pos</th><th>NFL</th><th>Team</th></tr>${rows}</table></div>${D.seasons[y]&&D.seasons[y].platform==="Yahoo"?`<p class="muted">Yahoo draft, early rounds only.</p>`:""}</div>`;
 },
 rosters(){
   const R=D.rosters.rosters;
@@ -176,7 +176,7 @@ function standingsTable(y,limit){
 }
 function gamesGrid(y,games){
   const label={final:"Championship",third:"Third place",playoff:"Playoffs",consolation:"Consolation",reg:""};
-  return `<div class="games">${games.map(g=>{const hw=g.hr==="WIN",aw=g.ar==="WIN";return `<div class="game">${label[g.kind]?`<div class="tag">${label[g.kind]}</div>`:""}
+  return `<div class="games">${games.map(g=>{const hw=g.hr==="WIN",aw=g.ar==="WIN";const lb=g.round||label[g.kind];return `<div class="game">${lb?`<div class="tag">${esc(lb)}</div>`:""}
   <div class="row"><span class="${aw?"W":""}">${esc(team(y,g.a).name)}</span><b>${fmt(g.as)}</b></div>
   <div class="row"><span class="${hw?"W":""}">${esc(team(y,g.h).name)}</span><b>${fmt(g.hs)}</b></div></div>`}).join("")}</div>`;
 }
