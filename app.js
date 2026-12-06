@@ -60,7 +60,7 @@ const subnav = active => { const g = NAVG.find(g => g[2].some(p => p[0] === acti
 const head = (h, p, extra = "") => `<div class="sec-head"><div><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>${extra}</div>`;
 const picker = (id, label, val, opts) => `<label class="sd-pick"><span>${label}</span><select id="${id}">${opts.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(val) ? " selected" : ""}>${esc(t)}</option>`; }).join("")}</select></label>`;
 const grade = g => { if (g == null) return "—"; const L_ = g >= 75 ? "A" : g >= 58 ? "B" : g >= 40 ? "C" : g >= 28 ? "D" : "F"; return `<span class="fb-grade fb-g${L_}">${L_} ${g}</span>`; };
-const yahooNote = "The Yahoo years, 2009 to 2014, keep final standings and playoff games only, and count toward a manager's career only where his Yahoo team has been matched to him.";
+const yahooNote = "The Yahoo years, 2009 to 2014, count toward a manager's career only where his Yahoo team has been matched to him.";
 
 // ---------- sortable tables ----------
 function sortable(id, cols, rows, def) {
@@ -327,7 +327,7 @@ function vSeason() {
 function seasonCareer() {
   const rows = Object.values(A.careers).filter(c => c.wkGames > 0).map(c => { const rs = c.rows.filter(r => r.xW != null); const w = rs.reduce((n, r) => n + r.w, 0), l = rs.reduce((n, r) => n + r.l, 0), t = rs.reduce((n, r) => n + r.t, 0); return {...c, sw: w, sl: l, st: t, spct: (w + .5 * t) / (w + l + t), ns: rs.length}; });
   const cols = [["Manager", r => P[r.id].name.toLowerCase(), r => olabel(r.id), 1], ["Seasons", "ns", r => r.ns], ["Record", r => r.spct, r => `<b>${rec(r.sw, r.sl, r.st)}</b>`], ["Pct", "spct", r => f3(r.spct)], ["Expected W", "xW", r => f1(r.xW)], ["Luck", "luck", r => `<span class="${sgnCls(r.luck)}">${sgn(r.luck)}</span>`], ["Luck / season", r => r.luck / r.ns, r => sgn(r.luck / r.ns, 2)], ["Versus all", r => r.vaPct, r => rec(r.vaW, r.vaL, r.vaT)], ["VA pct", "vaPct", r => f3(r.vaPct)], ["Schedule", "sos", r => f3(r.sos)], ["PPG", "ppg", r => f1(r.ppg)], ["Top scores", "tops", r => r.tops || "—"]];
-  return `<p class="sd-note"><b>Career, 2015 to ${CUR}.</b> Regular-season games on Fleaflicker, where every weekly score is on file.</p><section class="panel">${sortable("sdcareer", cols, rows, [8, -1])}<p class="foot pad">Tap a column to sort. Luck is real wins minus the wins a manager's scoring earned; over a career it should drift toward zero.</p></section>`;
+  return `<p class="sd-note"><b>Career, ${Math.min(...weeklySeasons())} to ${CUR}.</b> Regular-season games, Yahoo and Fleaflicker, every weekly score on file.</p><section class="panel">${sortable("sdcareer", cols, rows, [8, -1])}<p class="foot pad">Tap a column to sort. Luck is real wins minus the wins a manager's scoring earned; over a career it should drift toward zero.</p></section>`;
 }
 function vScores() {
   const y = UI.season && UI.season !== "career" ? +UI.season : CUR; const ws = D.seasons[y].weeks.filter(w => w.games.some(g => g.final) );
@@ -345,7 +345,7 @@ function bio(p, c) {
   else if (c.runnerUps.length) s.push(`Reached the final in ${yrs(c.runnerUps)} and is still chasing a first title.`);
   if (c.playoffs.length) s.push(`Made the championship bracket ${plural(c.playoffs.length, "time")}${c.regFirsts.length ? ` and finished first in the regular season ${plural(c.regFirsts.length, "time")}` : ""}.`);
   if (c.bestW && c.bestW.n >= 6) s.push(`Once won ${c.bestW.n} straight, from week ${c.bestW.from[1]} of ${c.bestW.from[0]} to week ${c.bestW.to[1]} of ${c.bestW.to[0]}.`);
-  if (c.wkGames >= 26 && Math.abs(c.luck) >= 3) s.push(c.luck > 0 ? `The schedule has been kind: ${f1(c.luck)} more wins than his scoring earned since 2015.` : `The schedule has not been kind: ${f1(-c.luck)} fewer wins than his scoring earned since 2015.`);
+  if (c.wkGames >= 26 && Math.abs(c.luck) >= 3) s.push(c.luck > 0 ? `The schedule has been kind: ${f1(c.luck)} more wins than his scoring earned.` : `The schedule has not been kind: ${f1(-c.luck)} fewer wins than his scoring earned.`);
   return s.join(" ");
 }
 const prec = c => `${c.pw}-${c.pl}`;
@@ -385,7 +385,7 @@ function vManager(slug) {
   const names = []; c.rows.forEach(r => { const l = names[names.length - 1]; if (l && l.name === r.name) l.to = r.season; else names.push({name: r.name, from: r.season, to: r.season}); });
   const nm = `<p class="pad" style="padding-top:12px;padding-bottom:12px;margin:0;line-height:2">${names.map(n => `<span class="pill">${esc(n.name)} · ${n.from === n.to ? n.from : n.from + "–" + n.to}</span>`).join(" ")}</p>`;
   const h2h = c.h2h.filter(h => !P[h.opp].orphan).map(h => { const o = P[h.opp], n = h.rw + h.rl + h.rt; return `<tr><td class="l">${olabel(h.opp)}${o.active ? "" : ` <span class="fb-mini">former</span>`}</td><td><b><button type="button" class="hpop" data-h2h="${p.id}|${h.opp}" title="Every meeting">${n ? rec(h.rw, h.rl, h.rt) : "—"}</button></b></td><td class="pct">${f3(h.rpct)}</td><td>${n ? f1(h.rpf / n) : "—"}</td><td>${n ? f1(h.rpa / n) : "—"}</td><td class="${n ? sgnCls((h.rpf - h.rpa) / n) : ""}">${n ? sgn((h.rpf - h.rpa) / n) : "—"}</td><td>${h.pw + h.pl ? `${h.pw}-${h.pl}` : "—"}</td></tr>`; }).join("");
-  const hh = `<div class="scroll"><table class="h2h-m fb-t"><thead><tr><th class="l" rowspan="2">Opponent</th><th colspan="5" class="grp">Regular season</th><th class="grp">Playoffs</th></tr><tr><th>Record</th><th>Win %</th><th>Avg for</th><th>Avg against</th><th>Avg margin</th><th>Record</th></tr></thead><tbody>${h2h}</tbody></table></div><p class="foot pad">Tap a record for every meeting. Regular season is 2015 on. Playoffs are championship-bracket games${c.rows.some(r => r.season < 2015) ? ", Yahoo years included" : ""}; consolation games never count.</p>`;
+  const hh = `<div class="scroll"><table class="h2h-m fb-t"><thead><tr><th class="l" rowspan="2">Opponent</th><th colspan="5" class="grp">Regular season</th><th class="grp">Playoffs</th></tr><tr><th>Record</th><th>Win %</th><th>Avg for</th><th>Avg against</th><th>Avg margin</th><th>Record</th></tr></thead><tbody>${h2h}</tbody></table></div><p class="foot pad">Tap a record for every meeting. Regular season and playoffs cover every season on file, Yahoo years included. Playoffs are championship-bracket games${false ? "" : ""}; consolation games never count.</p>`;
   return subnav("managers") + headHtml + FOLDALL + `<div class="stack">${stats}${fold("Trophy case", trophy)}${fold(`Season by season · ${p.first}–${p.last}`, sbs, "tap a year for the season dashboard")}${fold("By the numbers", nums)}${fold("Team names", nm)}${fold("Head to head", hh)}</div>`;
 }
 function h2hPop(a, b) {
@@ -426,7 +426,7 @@ function vLeagueHistory() {
     ${card("records", "Record Book", `${pts(hs.pts)} points`, `The highest score on file: ${esc(tname(hs.season, hs.team))}, week ${hs.week} of ${hs.season}. Plus streaks, blowouts and the luckiest seasons.`)}
     ${card("records", "Longest win streak", `${esc(P[ws.owner].name)}, ${ws.n} straight`, `From week ${ws.from[1]} of ${ws.from[0]} to week ${ws.to[1]} of ${ws.to[0]}.`)}
     ${card("managers", "Managers", `${Object.values(P).filter(p => !p.orphan).length} career pages`, `${Object.values(P).filter(p => p.active).length} current managers and everyone who came before, each with a trophy case and head-to-head record.`)}
-    ${card("season", "Season Dashboards", `${weeklySeasons().length} seasons of weekly numbers`, "Expected wins, luck, strength of schedule and schedule swaps for every season since 2015.")}
+    ${card("season", "Season Dashboards", `${weeklySeasons().length} seasons of weekly numbers`, "Expected wins, luck, strength of schedule and schedule swaps for every season since ${Math.min(...weeklySeasons())}.")}
     ${card("trade-history", "Trade History", `${D.trades.length} trades`, "Every trade since 2015, by season and by manager.")}
     ${card("draft-history", "Draft History", `${Object.keys(D.drafts).length} drafts`, "Every pick on file back to 2009.")}</div>`;
 }

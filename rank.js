@@ -10,6 +10,9 @@ fetch("data/impact.json?d=" + new Date().toISOString().slice(0, 10)).then(r => r
 }).catch(() => {});
 
 NAVG.find(g => g[0] === "players")[2].push(["systems", "Compare Rankings"], ["impact", "League Impact"]);
+(NAVG.find(g => g[2].some(p => p[0] === "draft-history")) || NAVG.find(g => g[0] === "players"))[2].push(["rookies", "Rookie Board"]);
+PAGE_BLURB.rookies = "Every rookie by NFL draft slot, and what draft picks have really returned";
+UI.rbYear = null;
 Object.assign(PAGE_BLURB, {rankings: "Dynasty and redraft values for every player, with every outside ranking alongside", systems: "S&F against FantasyPros, FantasyCalc, Roster Audit and DynastyProcess", impact: "What every player did for his S&F team, every season"});
 
 const DEFG = ["DL", "LB", "DB"], OFFG = ["QB", "RB", "WR", "TE"];
@@ -117,7 +120,7 @@ function methodBody() {
     <div class="scroll"><table class="fb-t"><thead><tr><th class="l">Position</th><th>Replacement PPG</th><th>No. 1 scores</th><th>No. 12 scores</th><th>No. 1, three-year value</th><th>No. 12, three-year value</th><th>Scoring repeats</th></tr></thead><tbody>${row("QB", "Quarterback")}${row("RB", "Running back")}${row("WR", "Wide receiver")}${row("TE", "Tight end")}${row("LB", "Linebacker")}${row("DL", "Defensive line")}${row("DB", "Defensive back")}</tbody></table></div>
     <p class="foot">Scores are S&amp;F points per game. Three-year value is points above replacement. "Scoring repeats" is how closely one season's points per game predicts the next (1.00 would be perfect).</p>
     <p><b>Why build it this way.</b> Tested on 2021 through 2025, this hybrid put defenders in the right order far better than the experts' published list (0.68 against 0.51, where 1.00 is perfect), because published lists are built for other scoring. Inside a single position the experts beat a stats-only model everywhere, so their order stays. ${M.ranked.dynasty} players are priced from dynasty lists today and ${M.ranked.redraft} from rest-of-season lists.</p>
-    <p><b>Picks.</b> Roster Audit's rookie-pick values, moved onto the S&amp;F scale by matching each pick to offensive players of the same market value.</p>`;
+    <p><b>Picks.</b> A pick is worth what our own league's picks at that draft spot went on to return: three seasons of points over replacement for every S&amp;F pick from ${IMP && IMP.draft ? IMP.draft.classes[0] + " through " + IMP.draft.classes[IMP.draft.classes.length - 1] : "past drafts"}, minus the ${M.pickFloor != null ? M.pickFloor.toFixed(0) + " points" : "amount"} a free-agent pickup returns anyway. Next year's picks use their real slot and later years use the middle of the round, marked down by the same share the trade market marks them down${M.pickYear ? " (" + Object.entries(M.pickYear).filter(e => e[1] < 1).map(e => e[0] + ": " + Math.round(e[1] * 100) + "%").join(", ") + ")" : ""}. Rounds past ${M.pickRounds || 11} carry no value. <a class="mlink" href="#rookies">Rookie Board and draft history →</a></p>`;
 }
 function methodPop() { popup(`<h3>How S&amp;F Rankings are built</h3><p class="sub">One scale for offense, defense and kickers, in this league's scoring</p>${methodBody()}`); wide(); }
 const wide = () => { const p = document.querySelector("#fbDim .pop"); if (p) p.classList.add("wide"); };
@@ -238,3 +241,30 @@ document.addEventListener("change", e => {
   const M = {rkSys: () => { UI.rkSys = v; }, rkMode: () => { UI.rkMode = v; }, imYear: () => { UI.imYear = v === "all" ? "all" : +v; }, imTeam: () => { UI.imTeam = v; }};
   if (M[t.id]) { M[t.id](); route(true); }
 });
+
+// ---------- Rookie Board and draft value ----------
+function vRookies() {
+  if (!V) return `<p class="empty">Values are not loaded.</p>`;
+  const M = V.model, top = M.topDynasty, sc = v => v == null ? "—" : (100 * v / top).toFixed(1);
+  const years = [...new Set(V.players.filter(p => p.dr).map(p => p.dr.y))].sort((a, b) => b - a);
+  if (!years.length) return subnav("rookies") + head("Rookie Board", "NFL draft results are not on file yet.");
+  if (UI.rbYear == null || !years.includes(UI.rbYear)) UI.rbYear = years[0];
+  const y = UI.rbYear, q = V.players.filter(p => p.dr && p.dr.y === y && (UI.rkPos === "all" || p.grp === UI.rkPos || (UI.rkPos === "off" && OFFG.includes(p.grp)) || (UI.rkPos === "idp" && DEFG.includes(p.grp))));
+  const cols = [["NFL pick", r => r.dr.p, r => `<b>${r.dr.p}</b><span class="fb-mini"> · round ${r.dr.r}</span>`], ["Player", r => r.name.toLowerCase(), r => `<a class="mlink fb-nm" href="#player-${r.slug}">${esc(r.name)}</a>`, 1], ["Pos", "grp", r => `${esc(r.pos)}`], ["Drafted by", r => r.dr.t, r => esc(r.dr.t)],
+    ["Manager", r => r.team == null ? "zz" : (person(towner(CUR, r.team)) || {key: ""}).key, r => r.team == null ? `<span class="fb-mini">Free agent</span>` : tag(towner(CUR, r.team)), 1],
+    ["Slot value", r => r.dr.v == null ? -1 : r.dr.v, r => r.dr.v == null ? "—" : fv(r.dr.v)], ["S&F value now", "value", r => `<b>${vbtnM(r, "dyn")}</b>`],
+    ["Now vs slot", r => r.dr.v == null ? 0 : r.value - r.dr.v, r => { if (r.dr.v == null) return "—"; const d = r.value - r.dr.v; return `<span class="${d >= 0 ? "dh-up" : "dh-dn"}">${sgn(d)}</span>`; }],
+    ["PPG " + CUR, "ppg26", r => r.ppg26 == null ? "—" : r.ppg26.toFixed(1)], ["Games", "g26", r => r.g26 || "—"]];
+  const picks = [1, 5, 10, 16, 32, 48, 64, 100, 140, 200], NMG = {RB: "Running back", WR: "Wide receiver", QB: "Quarterback", TE: "Tight end", LB: "Linebacker", DL: "Defensive line", DB: "Defensive back"};
+  const slotT = M.draftSlots ? `<div class="scroll"><table class="fb-t"><thead><tr><th class="l">Position</th>${picks.map(p => `<th>Pick ${p}</th>`).join("")}</tr></thead><tbody>${Object.keys(NMG).filter(g => M.draftSlots[g]).map(g => `<tr><td class="l"><b>${NMG[g]}</b></td>${M.draftSlots[g].map(v => `<td>${sc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="foot pad">S&amp;F dynasty value an NFL pick at that spot has averaged: points above replacement over a player's first three seasons in S&amp;F scoring, every NFL draft class from 2010 through 2023, on the same 0 to 100 scale as the rankings.</p>` : "";
+  const hitT = M.draftHit ? `<div class="scroll"><table class="fb-t"><thead><tr><th class="l">Position</th>${[1, 2, 3, 4, 5, 6, 7].map(r => `<th>Round ${r}</th>`).join("")}<th>Players</th></tr></thead><tbody>${Object.keys(NMG).filter(g => M.draftHit[g]).map(g => `<tr><td class="l"><b>${NMG[g]}</b></td>${[1, 2, 3, 4, 5, 6, 7].map(r => `<td>${M.draftHit[g][r] == null ? "—" : M.draftHit[g][r] + "%"}</td>`).join("")}<td>${M.draftN[g]}</td></tr>`).join("")}</tbody></table></div><p class="foot pad">Share of NFL picks who returned 60 or more points above replacement in S&amp;F scoring over their first three seasons, about one season as a solid starter. NFL rounds, classes 2010 to 2023.</p>` : "";
+  const D = IMP && IMP.draft;
+  const ownT = D ? `<div class="scroll"><table class="fb-t"><thead><tr><th>S&amp;F round</th><th>Picks</th><th>Average return</th><th>Typical pick</th><th>Hits</th><th>Nothing</th><th class="l">Best pick</th></tr></thead><tbody>${D.rounds.map(r => `<tr><td><b>${r.r}</b></td><td>${r.n}</td><td class="pct"><b>${r.avg.toFixed(1)}</b></td><td>${r.med.toFixed(1)}</td><td>${r.hit}%</td><td>${r.bust}%</td><td class="l">${esc(r.best.name)} <span class="fb-mini">${r.best.y} · ${tname(r.best.y, r.best.team) ? esc(tname(r.best.y, r.best.team)) + " · " : ""}+${r.best.v.toFixed(0)}</span></td></tr>`).join("")}</tbody></table></div><p class="foot pad">Every pick in our own drafts from ${D.classes[0]} through ${D.classes[D.classes.length - 1]}: points over replacement the player went on to produce in S&amp;F lineups over the next three seasons, for any team. <b>Typical pick</b> is the median. <b>Hits</b> returned 60 or more. <b>Nothing</b> never produced above replacement. This table sets the pick values on the hub.</p>` : `<p class="empty">Loading league draft history…</p>`;
+  const bestT = D ? `<div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Player</th><th>Draft</th><th>Pick</th><th class="l">Drafted by</th><th>Three-season return</th></tr></thead><tbody>${D.best.map((p, i) => `<tr><td>${i + 1}</td><td class="l"><b>${esc(p.name)}</b> <span class="fb-mini">${esc(p.pos || "")}</span></td><td>${p.y}</td><td>${p.r}.${String(p.s || "").padStart(2, "0")}</td><td class="l">${tlabel(p.y, p.team)}</td><td class="pct"><b>+${p.v.toFixed(0)}</b></td></tr>`).join("")}</tbody></table></div>` : "";
+  return subnav("rookies") + head("Rookie Board", "Where a player was picked in the NFL Draft is the best single predictor a rookie has. The board sets every rookie's starting value from his draft slot and position, then shows what S&F says he is worth now.") +
+    `<section class="panel"><div class="fb-pick">${picker("rbYear", "Draft class", y, years.map(v => [v, String(v)]))}${picker("rkPos", "Position", UI.rkPos, [["all","All positions"],["off","Offense"],["idp","Defense"],"QB","RB","WR","TE",["DL","DL (EDR, IL)"],"LB",["DB","DB (CB, S)"]])}</div>
+    ${q.length ? sortable("rook" + y, cols, q, [0, 1]) : `<p class="empty">No players from this class match.</p>`}<p class="foot pad"><b>Slot value</b> is what NFL picks at that spot and position have averaged in S&amp;F scoring. <b>S&amp;F value now</b> is his current dynasty value. A big gap either way is the story: green has outrun his draft slot, red is behind it. Players with no ranking and no NFL games are left off.</p></section>` +
+    fold("What an NFL draft slot is worth, by position", slotT) + fold("How often each NFL round hits", hitT) + fold("What our own draft rounds have returned", ownT) + fold("Best picks in league history", bestT);
+}
+VIEWS.rookies = vRookies;
+document.addEventListener("change", e => { if (e.target.id === "rbYear") { UI.rbYear = +e.target.value; route(true); } });
