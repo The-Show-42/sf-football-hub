@@ -1,211 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S&amp;F Football</title>
-<meta name="description" content="Showler &amp; Friends fantasy football since 2009, dynasty since 2014: standings, champions, records, drafts and rosters.">
+<meta name="description" content="Showler &amp; Friends dynasty fantasy football, est. 2009: standings, rosters, every trade, manager careers and 18 seasons of records.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S&amp;F Football">
+<meta property="og:title" content="S&amp;F Football League Hub">
+<meta property="og:description" content="Standings, rosters, every trade, manager careers and 18 seasons of records for Showler &amp; Friends dynasty football, est. 2009.">
 <meta name="theme-color" content="#101820">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
-<style>
-:root{
-  --bg:#eef0f1;--surface:#fff;--surface-2:#f4f5f6;--line:#d6d9dc;--ink:#101820;--muted:#5c6670;
-  --navy:#101820;--navy-2:#1c2630;--navy-ink:#fff;--navy-muted:#bfc0bf;--gold:#0085ca;--gold-ink:#fff;--gold-txt:#006ba3;
-  --good:#1b6320;--good-bg:#e4f2e5;--bad:#a52a1d;--bad-bg:#fbe7e4;
-  --font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--font-body:"Barlow","Segoe UI",Roboto,Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0b1016;--surface:#151c24;--surface-2:#1c242e;--line:#2c3540;--ink:#eceeef;--muted:#a3aab1;
-  --navy:#05080c;--navy-2:#101820;--navy-muted:#bfc0bf;--gold:#0085ca;--gold-txt:#4cb4ea;
-  --good:#66bb6a;--good-bg:#15301b;--bad:#f19a8e;--bad-bg:#3a1915;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body)}
-header{background:var(--navy);color:var(--navy-ink);border-bottom:4px solid var(--gold)}
-.mast{max-width:1100px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.mast h1{font:800 34px/1 var(--font-display);letter-spacing:.5px;margin:0;text-transform:uppercase}
-.mast .sub{color:var(--navy-muted);font:600 14px var(--font-display);letter-spacing:1px;text-transform:uppercase}
-nav{max-width:1100px;margin:0 auto;padding:10px 8px 0;display:flex;gap:2px;overflow-x:auto}
-nav button{background:none;border:0;color:var(--navy-muted);font:700 15px var(--font-display);letter-spacing:.8px;text-transform:uppercase;padding:10px 12px;cursor:pointer;border-radius:6px 6px 0 0;white-space:nowrap}
-nav button.on{background:var(--gold);color:var(--gold-ink)}
-main{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-h2{font:800 22px var(--font-display);text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px}
-h3{font:700 17px var(--font-display);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px;color:var(--muted)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font:700 12px var(--font-display);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:2px solid var(--line);padding:6px 8px}
-td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto}
-.team{display:flex;align-items:center;gap:8px}
-.logo{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--surface-2);flex:none;display:inline-grid;place-items:center;font:700 11px var(--font-display);color:var(--muted)}
-.own{color:var(--muted);font-size:12px}
-.pill{display:inline-block;border-radius:999px;padding:1px 8px;font:700 12px var(--font-display);letter-spacing:.5px;background:var(--surface-2);color:var(--muted)}
-.gold{background:var(--gold);color:var(--gold-ink)}
-.W{color:var(--good);font-weight:700}.L{color:var(--bad);font-weight:700}
-select{font:600 15px var(--font-body);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.champ{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
-.champ .yr{font:800 28px var(--font-display);color:var(--gold-txt);min-width:62px}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.game{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2)}
-.game .row{display:flex;justify-content:space-between;gap:8px}
-.game .row b{font-variant-numeric:tabular-nums}
-.tag{font:700 11px var(--font-display);letter-spacing:.8px;text-transform:uppercase;color:var(--gold-txt)}
-.muted{color:var(--muted)}
-.h2h td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
-.h2h th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:110px;text-align:left}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+<link rel="stylesheet" href="base.css?v=2">
+<link rel="stylesheet" href="football.css?v=2">
 </head>
 <body>
-<header>
-  <div class="mast"><h1>S&amp;F Football</h1><span class="sub">Showler &amp; Friends · Dynasty · Est. 2009</span></div>
-  <nav id="nav"></nav>
+<header class="mast">
+  <div class="wrap top">
+    <a class="fb-brand" href="#home" aria-label="S&amp;F Football League Hub. Showler &amp; Friends, est. 2009">
+      <svg viewBox="0 0 74 84" aria-hidden="true"><path d="M37 2 70 12v34c0 18-14 30-33 36C18 76 4 64 4 46V12z" fill="#101820" stroke="#0085ca" stroke-width="3"/><path d="M37 8 64 16v30c0 15-11 25-27 30C21 71 10 61 10 46V16z" fill="none" stroke="#bfc0bf" stroke-width="1"/><text x="37" y="40" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-weight="800" font-size="24" fill="#fff">S&amp;F</text><ellipse cx="37" cy="56" rx="15" ry="8.5" fill="#0085ca"/><path d="M27 56h20M32 53v6M37 52.5v7M42 53v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span><span class="fb-eye">Showler &amp; Friends</span><span class="fb-name">S&amp;F <i>Football</i></span><span class="fb-sub">Dynasty Football &middot; Est. 2009</span></span>
+    </a>
+    <p class="status"><span class="dot" id="dot"></span><span id="statusText">Loading&hellip;</span><button type="button" class="themebtn" id="themeBtn" aria-label="Switch between light and dark">Dark</button></p>
+    <div class="gsearch"><input type="search" id="gq" placeholder="Search players, managers, pages" autocomplete="off" aria-label="Search the hub"><ul id="gres" hidden></ul></div>
+  </div>
+  <div class="tabs"><div class="wrap"><nav id="nav" aria-label="Sections"></nav></div></div>
 </header>
-<main id="app"><div class="card">Loading the league…</div></main>
-<footer>League data from Fleaflicker, league 168980, and Yahoo for 2009 to 2014. Updated <span id="updated"></span>.</footer>
-<script>
-const TABS=[["home","Home"],["standings","Standings"],["champions","Champions"],["managers","Managers"],["records","Records"],["drafts","Drafts"],["rosters","Rosters"],["trades","Trades"],["picks","Picks"],["rules","Rules"]];
-const D={};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>(Math.round(n*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
-const pct=(w,l,t)=>{const g=w+l+t;return g?((w+t/2)/g).toFixed(3).replace(/^0/,""):".000"};
-async function j(n){const r=await fetch("data/"+n+".json?v="+Date.now());return r.json()}
-function team(y,id){return (D.teams[y]||{})[id]||{name:"Team "+id}}
-function mgrName(oid){const m=D.mgrById[oid];return m?m.name:""}
-function logo(u,name){return u?`<img class="logo" src="${esc(u)}" alt="" loading="lazy">`:`<span class="logo">${esc((name||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2))}</span>`}
-function teamCell(y,id){const t=team(y,id);return `<span class="team">${logo(t.logo,t.name)}<span>${esc(t.name)}<br><span class="own">${esc(mgrName(t.owner))}</span></span></span>`}
-function seasonPicker(id,sel,list){return `<select id="${id}">${list.map(y=>`<option ${y==sel?"selected":""}>${y}</option>`).join("")}</select>`}
-
-const views={
-home(){
-  const L=D.league, y=L.current, s=D.seasons[y], last=[...L.seasons].reverse().find(x=>D.seasons[x].complete);
-  const ls=D.seasons[last];
-  const wk=s.weeks.filter(w=>w.games.some(g=>g.final)).pop();
-  return `<div class="card"><h2>${y} Standings</h2>${standingsTable(y,8)}</div>
-  ${wk?`<div class="card"><h2>Week ${wk.week} results</h2>${gamesGrid(y,wk.games)}</div>`:""}
-  ${ls?`<div class="card"><h2>Reigning champion</h2><div class="champ"><span class="yr">${last}</span>${teamCell(last,ls.champion)}</div></div>`:""}`;
-},
-standings(){
-  const L=D.league, y=D.sel.season||L.current, s=D.seasons[y];
-  const weeks=s.weeks.filter(w=>w.games.length);
-  const wsel=D.sel.week&&weeks.find(w=>w.week==D.sel.week)?D.sel.week:(weeks.filter(w=>w.games.some(g=>g.final)).pop()||weeks[0]||{}).week;
-  const wk=weeks.find(w=>w.week==wsel);
-  return `<div class="card"><h2>Standings ${seasonPicker("pickSeason",y,[...(L.allSeasons||L.seasons)].reverse())}</h2>${standingsTable(y)}${s.platform==="Yahoo"?`<p class="muted">Played on Yahoo. # is the final finish. Only the playoff games are kept for the Yahoo years.</p>`:""}</div>
-  ${wk?`<div class="card"><h2>Week <select id="pickWeek">${weeks.map(w=>`<option ${w.week==wsel?"selected":""}>${w.week}</option>`).join("")}</select></h2>${gamesGrid(y,wk.games)}</div>`:""}`;
-},
-champions(){
-  const L=D.league;
-  const rows=[...(L.allSeasons||L.seasons)].reverse().filter(y=>D.seasons[y]&&D.seasons[y].complete).map(y=>{const s=D.seasons[y];
-    return `<div class="champ"><span class="yr">${y}</span><div>${teamCell(y,s.champion)}${s.platform==="Yahoo"?`<span class="pill">Yahoo</span>`:""}<div class="own" style="margin-top:6px">Beat ${esc(team(y,s.runnerUp).name)} in the final${s.third?` · 3rd: ${esc(team(y,s.third).name)}`:""}</div></div></div>`}).join("");
-  const tally=D.managers.managers.filter(m=>m.titles.length).map(m=>`<tr><td>${esc(m.name)}</td><td class="n">${m.titles.length}</td><td>${m.titles.join(", ")}</td></tr>`).join("");
-  return `<div class="card"><h2>Champions</h2><div class="grid">${rows}</div></div>
-  <div class="card"><h2>Titles by manager</h2><table><tr><th>Manager</th><th class="n">Titles</th><th>Seasons</th></tr>${tally}</table><p class="muted">Yahoo years, 2009 to 2014, count only for managers matched to their Yahoo teams so far.</p></div>`;
-},
-managers(){
-  const ms=D.managers.managers;
-  const rows=ms.map(m=>`<tr><td><b>${esc(m.name)}</b><br><span class="own">${esc(Object.values(m.teams).slice(-1)[0]||"")}</span></td><td class="n">${m.seasons}</td><td class="n">${m.w}-${m.l}${m.t?"-"+m.t:""}</td><td class="n">${pct(m.w,m.l,m.t)}</td><td class="n">${m.playoffs}</td><td class="n">${m.titles.length?`<span class="pill gold">${m.titles.length}</span>`:"0"}</td><td class="n">${fmt(m.pf)}</td></tr>`).join("");
-  const active=ms.filter(m=>m.teams[D.league.current]);
-  const me=D.sel.mgr&&D.mgrById[D.sel.mgr]?D.sel.mgr:(active[0]||ms[0]).id;
-  const h=D.managers.h2h;
-  const opp=ms.filter(o=>o.id!=me&&h[me+"|"+o.id]).map(o=>{const r=h[me+"|"+o.id];return `<tr><td>${esc(o.name)}</td><td class="n ${r.w>r.l?"W":r.w<r.l?"L":""}">${r.w}-${r.l}${r.t?"-"+r.t:""}</td><td class="n">${fmt(r.pf)}</td><td class="n">${fmt(r.pa)}</td></tr>`}).join("");
-  return `<div class="card"><h2>All-time managers</h2><div class="scroll"><table><tr><th>Manager</th><th class="n">Seasons</th><th class="n">Record</th><th class="n">Pct</th><th class="n">Playoffs</th><th class="n">Titles</th><th class="n">Points</th></tr>${rows}</table></div></div>
-  <div class="card"><h2>Head to head <select id="pickMgr">${ms.map(m=>`<option value="${esc(m.id)}" ${m.id==me?"selected":""}>${esc(m.name)}</option>`).join("")}</select></h2><div class="scroll"><table><tr><th>Opponent</th><th class="n">Record</th><th class="n">Points for</th><th class="n">Points against</th></tr>${opp}</table></div><p class="muted">Head to head covers 2015 on, regular season and playoffs, consolation games left out. Manager totals include the Yahoo years for managers matched so far.</p></div>`;
-},
-records(){
-  const R=D.records;
-  const g=(list,f)=>`<table><tr><th>Season</th><th>Wk</th><th>Team</th><th class="n">${f}</th><th>Opponent</th></tr>${list.map(r=>`<tr><td>${r.season}</td><td>${r.week}</td><td>${esc(team(r.season,r.team).name)}<br><span class="own">${esc(mgrName(r.owner))}</span></td><td class="n"><b>${fmt(f==="Margin"?r.margin:r.pts)}</b></td><td>${esc(team(r.season,r.opp).name)} <span class="muted">${fmt(r.oppPts)}</span></td></tr>`).join("")}</table>`;
-  const s=(list,f,k)=>`<table><tr><th>Season</th><th>Team</th><th class="n">Record</th><th class="n">${f}</th></tr>${list.map(r=>`<tr><td>${r.season}</td><td>${esc(r.name)}<br><span class="own">${esc(mgrName(r.owner))}</span></td><td class="n">${r.w}-${r.l}${r.t?"-"+r.t:""}</td><td class="n"><b>${k(r)}</b></td></tr>`).join("")}</table>`;
-  return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(440px,1fr))">
-  <div class="card"><h2>Highest scores</h2><div class="scroll">${g(R.highScore,"Points")}</div></div>
-  <div class="card"><h2>Lowest scores</h2><div class="scroll">${g(R.lowScore,"Points")}</div></div>
-  <div class="card"><h2>Biggest blowouts</h2><div class="scroll">${g(R.blowouts,"Margin")}</div></div>
-  <div class="card"><h2>Closest games</h2><div class="scroll">${g(R.closest,"Margin")}</div></div>
-  <div class="card"><h2>Best records</h2><div class="scroll">${s(R.bestRecord,"Pct",r=>pct(r.w,r.l,r.t))}</div></div>
-  <div class="card"><h2>Most points in a season</h2><div class="scroll">${s(R.mostPoints,"Points",r=>fmt(r.pf))}</div></div></div><p class="muted">Season records go back to 2009. Single-game records start in 2015, since only playoff scores are kept for the Yahoo years.</p>`;
-},
-drafts(){
-  const ys=Object.keys(D.drafts).map(Number).sort((a,b)=>b-a);
-  if(!ys.length) return `<div class="card">No drafts yet.</div>`;
-  const y=D.sel.draft&&D.drafts[D.sel.draft]?D.sel.draft:ys[0];
-  const picks=D.drafts[y].filter(p=>p.p);
-  const rows=picks.map(p=>`<tr><td class="n">${p.r}.${String(p.s).padStart(2,"0")}</td><td class="n">${p.o}</td><td><b>${esc(p.p.name)}</b> ${p.keeper?'<span class="pill">Keeper</span>':""}</td><td>${esc(p.p.pos)}</td><td>${esc(p.p.nfl||"")}</td><td>${esc(team(y,p.team).name)}</td></tr>`).join("");
-  return `<div class="card"><h2>Draft ${seasonPicker("pickDraft",y,ys)}</h2><div class="scroll"><table><tr><th class="n">Pick</th><th class="n">Ovr</th><th>Player</th><th>Pos</th><th>NFL</th><th>Team</th></tr>${rows}</table></div>${D.seasons[y]&&D.seasons[y].platform==="Yahoo"?`<p class="muted">Yahoo draft, early rounds only.</p>`:""}</div>`;
-},
-rosters(){
-  const R=D.rosters.rosters;
-  const order={QB:1,RB:2,WR:3,TE:4,K:5,DL:6,EDR:6,IL:7,LB:8,DB:9,CB:10,S:11};
-  return `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">${R.map(r=>`<div class="card"><h2 class="team">${logo(r.logo,r.name)} ${esc(r.name)}</h2><table>${[...r.players].sort((a,b)=>(order[a.pos]||20)-(order[b.pos]||20)).map(p=>`<tr><td>${esc(p.pos)}</td><td>${esc(p.name)}</td><td class="muted">${esc(p.nfl||"")}</td></tr>`).join("")}</table></div>`).join("")}</div>`;
-},
-trades(){
-  const T=D.trades||[];
-  if(!T.length) return `<div class="card">No trades found yet.</div>`;
-  const ys=[...new Set(T.map(t=>t.season))].sort((a,b)=>b-a);
-  const y=D.sel.trades&&ys.includes(D.sel.trades)?D.sel.trades:ys[0];
-  const item=g=>g.kind==="pick"?`${g.season} round ${g.round} pick`:`<b>${esc(g.name)}</b> <span class="muted">${esc(g.pos||"")}</span>`;
-  const list=T.filter(t=>t.season===y).map(t=>`<div class="game"><div class="tag">${new Date(t.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}</div>${t.sides.map(sd=>`<div class="row" style="display:block"><span>${esc(sd.name)} got</span><br>${sd.get.map(item).join("<br>")||'<span class="muted">nothing listed</span>'}</div>`).join("")}</div>`).join("");
-  const oldest=T[T.length-1].date.slice(0,4);
-  return `<div class="card"><h2>Trades ${seasonPicker("pickTrades",y,ys)}</h2><div class="games">${list}</div><p class="muted">${T.length} trades back to ${oldest} so far. Seasons run March to February.</p></div>`;
-},
-picks(){
-  const P=(D.picks||{}).picks||[];
-  if(!P.length) return `<div class="card">No future picks found yet.</div>`;
-  const ys=D.picks.seasons;
-  const y=D.sel.picks&&ys.includes(D.sel.picks)?D.sel.picks:ys[0];
-  const cur=D.league.current;
-  const tn=(id,fb)=>((D.teams[cur]||{})[id]||{}).name||fb||("Team "+id);
-  const inY=P.filter(p=>p.season===y);
-  const traded=inY.filter(p=>p.traded);
-  const own={};inY.forEach(p=>{const o=own[p.owner]||(own[p.owner]={id:p.owner,name:tn(p.owner,p.ownerName),n:0,early:0});o.n++;if(p.round<=3)o.early++});
-  const sum=Object.values(own).sort((a,b)=>b.early-a.early||b.n-a.n||a.name.localeCompare(b.name)).map(o=>`<tr><td>${esc(o.name)}</td><td class="n">${o.early}</td><td class="n">${o.n}</td></tr>`).join("");
-  const tr=traded.map(p=>`<tr><td class="n">${p.round}</td><td>${esc(tn(p.from,p.fromName))}</td><td>${esc(tn(p.owner,p.ownerName))}</td></tr>`).join("");
-  return `<div class="card"><h2>Traded picks ${seasonPicker("pickPicks",y,ys)}</h2>${traded.length?`<div class="scroll"><table><tr><th class="n">Round</th><th>Original team</th><th>Now owned by</th></tr>${tr}</table></div>`:'<p class="muted">No picks in this draft have changed hands.</p>'}</div>
-  <div class="card"><h2>Picks owned in ${y}</h2><div class="scroll"><table><tr><th>Team</th><th class="n">Rounds 1 to 3</th><th class="n">All picks</th></tr>${sum}</table></div></div>`;
-},
-rules(){
-  const L=D.league;
-  const pos=L.positions.filter(p=>p.start).map(p=>`<tr><td>${esc(p.label)}</td><td class="n">${p.start}</td></tr>`).join("");
-  return `<div class="card"><h2>Roster</h2><p>${L.numStarters||""} starters, ${L.numBench||""} bench${L.maxRosterSize?`, ${L.maxRosterSize} total`:""}.</p><table><tr><th>Position</th><th class="n">Starters</th></tr>${pos}</table></div>`;
-}};
-
-function standingsTable(y,limit){
-  const s=D.seasons[y];
-  const rows=s.standings.slice(0,limit||99).map((r,i)=>`<tr><td class="n">${r.rank||i+1}</td><td>${teamCell(y,r.team)}</td><td class="n">${r.w}-${r.l}${r.t?"-"+r.t:""}</td><td class="n">${fmt(r.pf)}</td><td class="n">${fmt(r.pa)}</td><td>${s.champion==r.team?'<span class="pill gold">Champion</span>':""}</td></tr>`).join("");
-  return `<div class="scroll"><table><tr><th class="n">#</th><th>Team</th><th class="n">Record</th><th class="n">PF</th><th class="n">PA</th><th></th></tr>${rows}</table></div>`;
-}
-function gamesGrid(y,games){
-  const label={final:"Championship",third:"Third place",playoff:"Playoffs",consolation:"Consolation",reg:""};
-  return `<div class="games">${games.map(g=>{const hw=g.hr==="WIN",aw=g.ar==="WIN";const lb=g.round||label[g.kind];return `<div class="game">${lb?`<div class="tag">${esc(lb)}</div>`:""}
-  <div class="row"><span class="${aw?"W":""}">${esc(team(y,g.a).name)}</span><b>${fmt(g.as)}</b></div>
-  <div class="row"><span class="${hw?"W":""}">${esc(team(y,g.h).name)}</span><b>${fmt(g.hs)}</b></div></div>`}).join("")}</div>`;
-}
-function render(){
-  const tab=(location.hash.slice(1)||"home");
-  const t=views[tab]?tab:"home";
-  document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===t?"on":""}" data-t="${k}">${l}</button>`).join("");
-  document.getElementById("app").innerHTML=views[t]();
-}
-document.addEventListener("click",e=>{const b=e.target.closest("nav button");if(b){location.hash=b.dataset.t}});
-document.addEventListener("change",e=>{const id=e.target.id,v=e.target.value;
-  if(id==="pickSeason"){D.sel.season=+v;D.sel.week=null}
-  if(id==="pickWeek")D.sel.week=+v;
-  if(id==="pickMgr")D.sel.mgr=isNaN(+v)?v:+v;
-  if(id==="pickDraft")D.sel.draft=+v;
-  if(id==="pickTrades")D.sel.trades=+v;
-  if(id==="pickPicks")D.sel.picks=+v;
-  render()});
-window.addEventListener("hashchange",render);
-(async()=>{
-  try{
-    const [league,teams,seasons,managers,records,drafts,rosters,version]=await Promise.all(["league","teams","seasons","managers","records","drafts","rosters","version"].map(j));
-    const [trades,picks]=await Promise.all(["trades","picks"].map(n=>j(n).catch(()=>null)));
-    Object.assign(D,{league,teams,seasons,managers,records,drafts,rosters,trades:trades||[],picks:picks||{seasons:[],picks:[]},sel:{}});
-    D.mgrById=Object.fromEntries(managers.managers.map(m=>[m.id,m]));
-    document.getElementById("updated").textContent=new Date(version.built).toLocaleString();
-    render();
-  }catch(err){document.getElementById("app").innerHTML=`<div class="card">The league data didn't load. ${esc(err.message)}</div>`}
-})();
-</script>
+<main class="wrap" id="view"><p class="empty">Loading&hellip;</p></main>
+<nav class="btab" id="btab" aria-label="Main">
+  <a href="#home" data-bt="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</a>
+  <a href="#rosters" data-bt="teams"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.400 8.200-8 9-4.600-.8-8-4.500-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Teams</a>
+  <a href="#season" data-bt="season"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Season</a>
+  <a href="#managers" data-bt="mgrs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Managers</a>
+  <button type="button" data-bt="more" id="btMore" aria-expanded="false" aria-controls="bsheet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>More</button>
+</nav>
+<div class="bsheet-dim" id="bsdim"></div><div class="bsheet" id="bsheet" role="dialog" aria-label="Everything else"></div>
+<script src="app.js?v=2"></script>
 </body>
 </html>

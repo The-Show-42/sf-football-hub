@@ -1,0 +1,47 @@
+
+/* ===== S&F Football: Carolina Panthers palette over the shared hub styles ===== */
+:root{--navy:#101820;--navy-2:#1c2630;--navy-muted:#bfc0bf;--gold:#0085ca;--gold-ink:#ffffff;--gold-txt:#006ba3;--sel:#e1f2fb;--sel-tint:rgba(0,133,202,.16);--sel-line:#0085ca}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--navy:#05080c;--navy-2:#101820;--navy-muted:#bfc0bf;--gold:#1996d8;--gold-ink:#ffffff;--gold-txt:#4cb4ea;--sel:#0f2a3a;--sel-tint:rgba(25,150,216,.18);--sel-line:#1996d8}}
+:root[data-theme="dark"],[data-theme="dark"]{--navy:#05080c;--navy-2:#101820;--navy-muted:#bfc0bf;--gold:#1996d8;--gold-ink:#ffffff;--gold-txt:#4cb4ea;--sel:#0f2a3a;--sel-tint:rgba(25,150,216,.18);--sel-line:#1996d8}
+.hx{background:linear-gradient(135deg,#101820 0%,#1c2630 70%,#22313f 100%)}
+.hx-ch{border-color:rgba(0,133,202,.55)}
+.hx-clock{color:#fff}
+.tc-case{background:linear-gradient(180deg,#1c2630,#101820)}
+.plaque{background:linear-gradient(160deg,#eef2f5,#bfc5cb 55%,#8f979f);color:#101820;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 0 5px rgba(0,133,202,.45),0 2px 6px rgba(0,0,0,.15)}
+.sd-grid td:not(.l){background:rgba(0,133,202,calc(var(--h,0)*.6))}
+.fb-brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;min-width:0;flex:1 1 0}
+.fb-brand svg{width:74px;height:84px;flex:none}
+.fb-brand .fb-eye{display:block;font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.fb-brand .fb-name{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(30px,5vw,44px);line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+.fb-brand .fb-name i{font-style:normal;color:var(--gold)}
+.fb-brand .fb-sub{display:inline-block;margin-top:5px;font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:var(--gold);color:#fff;padding:2px 8px;border-radius:2px}
+@media (max-width:700px){.fb-brand svg{width:48px;height:54px}.fb-brand .fb-sub{display:none}}
+.fb-dim{position:fixed;inset:0;background:rgba(5,8,12,.6);z-index:80;display:grid;place-items:center;padding:16px}
+.fb-dim .pop h3{font-family:var(--font-display);font-weight:800;font-size:24px;text-transform:uppercase;margin:0 0 2px}
+.fb-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:18px;cursor:pointer}
+.fb-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:12px 14px}
+.fb-game{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px 10px;font-size:14px}
+.fb-game div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:2px 0}
+.fb-game div.w{font-weight:700}.fb-game div.w b{color:var(--good)}
+.fb-game b{font-variant-numeric:tabular-nums}
+.fb-game small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-display);font-weight:700}
+.fb-ros{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fb-ros table td:first-child{width:44px;color:var(--muted);font-family:var(--font-display);font-weight:700}
+.fb-mini{font-size:12px;color:var(--muted)}
+.fb-grade{display:inline-block;min-width:38px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:700;font-variant-numeric:tabular-nums}
+.fb-gA{background:var(--good-bg);color:var(--good)}.fb-gB{background:color-mix(in srgb,var(--good-bg) 55%,transparent);color:var(--good)}.fb-gC{background:var(--surface-2);color:var(--ink)}.fb-gD{background:color-mix(in srgb,var(--bad-bg) 60%,transparent);color:var(--bad)}.fb-gF{background:var(--bad-bg);color:var(--bad)}
+.fb-rv{display:grid;gap:6px;padding:10px 14px}
+.fb-rv>div{display:grid;grid-template-columns:auto auto auto 1fr;gap:8px;align-items:center;font-size:14px}
+.fb-rv>div b{font-family:var(--font-display);font-size:18px;font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.fb-rv>div small{color:var(--muted);text-align:right}
+.fb-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:12px 14px}
+table.fb-t td,table.fb-t th{text-align:center;font-variant-numeric:tabular-nums}table.fb-t td.l,table.fb-t th.l{text-align:left}
+th button.fb-s{font:inherit;font-weight:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.fb-h2h td{font-size:12.5px;padding:6px 5px;text-align:center;white-space:nowrap}.fb-h2h td.l,.fb-h2h th.l{text-align:left}.fb-h2h td small{display:block;color:var(--muted);font-size:11px}
+.fb-h2h td.up{background:rgba(46,125,50,.16)}.fb-h2h td.dn{background:rgba(198,40,40,.14)}
+.fb-tr{border-bottom:1px solid var(--line);padding:10px 14px}.fb-tr:last-child{border-bottom:0}
+.fb-tr h3{margin:0 0 6px;font-family:var(--font-display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fb-tr .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.fb-tr .sides{grid-template-columns:1fr}}
+.fb-tr ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.fb-nm{font-weight:600}
+.tc-shelf{grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border-bottom-color:#8f979f;box-shadow:0 5px 0 #4a525a}
