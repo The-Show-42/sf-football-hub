@@ -6,11 +6,17 @@ let IMP = null, IMPC = {}, IMPN = {};
 fetch("data/impact.json?d=" + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return; IMP = d;
   d.careers.forEach(c => { IMPC[c.id] = c; const k = nkey(c.name); if (!IMPN[k] || c.por > IMPN[k].por) IMPN[k] = c; });
-  if (ROUTE === "impact") route(true);
+  if (["impact", "ledger", "rookies"].includes(ROUTE)) route(true);
 }).catch(() => {});
 
 NAVG.find(g => g[0] === "players")[2].push(["systems", "Compare Rankings"], ["impact", "League Impact"]);
 (NAVG.find(g => g[2].some(p => p[0] === "draft-history")) || NAVG.find(g => g[0] === "players"))[2].push(["rookies", "Rookie Board"]);
+(NAVG.find(g => g[2].some(p => p[0] === "trade-history")) || NAVG.find(g => g[0] === "players"))[2].push(["ledger", "Trade Ledger"]);
+(NAVG.find(g => g[2].some(p => p[0] === "compare")) || NAVG.find(g => g[0] === "players"))[2].push(["finder", "Trade Finder"]);
+PAGE_BLURB.finder = "Fair trades that make both lineups better";
+UI.tfA = null; UI.tfB = "all";
+PAGE_BLURB.ledger = "Who won every trade, measured by what the players went on to do";
+UI.lgYear = "all";
 PAGE_BLURB.rookies = "Every rookie by NFL draft slot, and what draft picks have really returned";
 UI.rbYear = null;
 Object.assign(PAGE_BLURB, {rankings: "Dynasty and redraft values for every player, with every outside ranking alongside", systems: "S&F against FantasyPros, FantasyCalc, Roster Audit and DynastyProcess", impact: "What every player did for his S&F team, every season"});
@@ -268,3 +274,65 @@ function vRookies() {
 }
 VIEWS.rookies = vRookies;
 document.addEventListener("change", e => { if (e.target.id === "rbYear") { UI.rbYear = +e.target.value; route(true); } });
+
+// ---------- Trade Ledger ----------
+function vLedger() {
+  if (!IMP) return subnav("ledger") + head("Trade Ledger", "Loading…") + `<p class="empty">Loading league history…</p>`;
+  const L = IMP.trades || [], years = [...new Set(L.map(t => t.season))].sort((a, b) => b - a);
+  const list = L.filter(t => UI.lgYear === "all" || t.season === +UI.lgYear);
+  const item = s => [...s.players.map(p => `${plink(p.name, p.id)} <span class="fb-mini">${p.wk ? sgn(p.por) + " in " + p.wk + " wk" : "never started"}</span>`), ...s.picks.map(k => `${k.season} round ${k.round} pick <span class="fb-mini">+${k.por.toFixed(0)} avg</span>`)].join("<br>");
+  const res = t => !t.settled ? `<span class="fb-mini">Still playing out</span>` : t.edge < 25 ? `<span class="pill">Push</span>` : `${tag(towner(t.season, t.winner))} <b>by ${t.edge.toFixed(0)}</b>`;
+  const rows = list.map(t => `<tr><td class="l"><b>${new Date(t.date + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"})}</b></td>${t.sides.map(s => `<td class="l lg-side${t.settled && t.edge >= 25 && t.winner === s.team ? " win" : ""}"><div class="lg-h">${tag(towner(t.season, s.team))} <b>${sgn(s.por)}</b></div>${item(s)}</td>`).join("")}<td>${res(t)}</td></tr>`).join("");
+  const agg = {}; (IMP.tradeTeams || []).forEach(m => { const o = towner(m.season, m.team); if (!o) return; const a = agg[o] = agg[o] || {id: o, n: 0, w: 0, l: 0, net: 0}; a.n += m.n; a.w += m.w; a.l += m.l; a.net += m.net; });
+  const mcols = [["Manager", r => P[r.id].name.toLowerCase(), r => olabel(r.id), 1], ["Graded trades", "n", r => r.n], ["Won", "w", r => r.w], ["Lost", "l", r => r.l], ["Pushes", r => r.n - r.w - r.l, r => r.n - r.w - r.l], ["Net gained", "net", r => `<b class="${r.net >= 0 ? "dh-up" : "dh-dn"}">${sgn(r.net)}</b>`], ["Per trade", r => r.n ? r.net / r.n : 0, r => r.n ? sgn(r.net / r.n) : "—"]];
+  const big = L.filter(t => t.settled).sort((a, b) => b.edge - a.edge).slice(0, 12);
+  const bigT = `<div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Winner got</th><th class="l">Other side got</th><th>Margin</th></tr></thead><tbody>${big.map((t, i) => { const w = t.sides.find(s => s.team === t.winner), o = t.sides.find(s => s.team !== t.winner); return `<tr><td>${i + 1}</td><td class="l">${t.date.slice(0, 4)}</td><td class="l">${tag(towner(t.season, w.team))} ${item(w).replace(/<br>/g, ", ")}</td><td class="l">${tag(towner(t.season, o.team))} ${item(o).replace(/<br>/g, ", ")}</td><td class="pct"><b>+${t.edge.toFixed(0)}</b></td></tr>`; }).join("")}</tbody></table></div>`;
+  return subnav("ledger") + head("Trade Ledger", "Every trade since 2015, graded by what happened next: the points over replacement each side's new players produced in its lineups after the deal.") +
+    fold("Manager trade records", sortable("lgMgr", mcols, Object.values(agg), [5, -1]) + `<p class="foot pad">Trades at least two seasons old. A margin under 25 points is a push.</p>`) + fold("Biggest wins", bigT) +
+    `<section class="panel"><div class="fb-pick">${picker("lgYear", "Season", UI.lgYear, [["all", "All seasons"], ...years.map(y => [y, String(y)])])}</div><div class="scroll"><table class="fb-t lg-t"><thead><tr><th class="l">Date</th><th class="l">One side got</th><th class="l">Other side got</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="foot pad">A player counts for what he produced over replacement in his new team's best lineups after the trade, for as long as that team kept him. A draft pick counts at the average three-season return of its round in our own drafts. Trades are graded once they are two seasons old. Method and limits are the same as <a class="mlink" href="#impact">League Impact</a>.</p></section>`;
+}
+VIEWS.ledger = vLedger;
+document.addEventListener("change", e => { if (e.target.id === "lgYear") { UI.lgYear = e.target.value; route(true); } });
+
+// ---------- Trade Finder ----------
+const TF_START = {QB: 1, RB: 2, WR: 3, TE: 1, K: 1, DL: 3, LB: 2, DB: 4};
+function tfLineup(ps) {
+  const by = {}; ps.slice().sort((a, b) => b.red - a.red).forEach(p => (by[p.grp] = by[p.grp] || []).push(p));
+  let tot = 0; const rest = {o: [], d: []};
+  Object.keys(TF_START).forEach(g => { const l = by[g] || []; l.slice(0, TF_START[g]).forEach(p => tot += p.red); l.slice(TF_START[g]).forEach(p => { if (OFFG.includes(g) && g !== "QB") rest.o.push(p.red); if (DEFG.includes(g)) rest.d.push(p.red); }); });
+  rest.o.sort((a, b) => b - a); rest.d.sort((a, b) => b - a);
+  return tot + (rest.o[0] || 0) + (rest.d[0] || 0) + (rest.d[1] || 0);
+}
+function tfDeals(A, B) {
+  const ra = V.players.filter(p => p.team === A), rb = V.players.filter(p => p.team === B);
+  const la = tfLineup(ra), lb = tfLineup(rb), out = [];
+  const ca = ra.filter(p => p.value >= 3).slice(0, 28), cb = rb.filter(p => p.value >= 3).slice(0, 28);
+  ca.forEach(a => cb.forEach(b => {
+    if (a.grp === b.grp) return;
+    const hi = Math.max(a.value, b.value); if (Math.abs(a.value - b.value) > Math.max(2.5, 0.12 * hi)) return;
+    const ga = tfLineup(ra.filter(p => p !== a).concat(b)) - la, gb = tfLineup(rb.filter(p => p !== b).concat(a)) - lb;
+    if (ga > 0.5 && gb > 0.5) out.push({a, b, ga, gb, A, B, score: Math.min(ga, gb)});
+  }));
+  return out;
+}
+function vFinder() {
+  if (!V) return `<p class="empty">Values are not loaded.</p>`;
+  const teams = seasonA(CUR).teams.slice().sort((a, b) => a.name.localeCompare(b.name));
+  if (UI.tfA == null || !teams.some(t => String(t.team) === String(UI.tfA))) UI.tfA = teams[0].team;
+  const A = +UI.tfA, others = teams.filter(t => t.team !== A && (UI.tfB === "all" || String(t.team) === String(UI.tfB)));
+  let deals = []; others.forEach(t => deals = deals.concat(tfDeals(A, t.team)));
+  deals.sort((x, y) => y.score - x.score);
+  const seen = {}; deals = deals.filter(d => { const k = d.a.slug; seen[k] = (seen[k] || 0) + 1; return seen[k] <= 3; }).slice(0, 25);
+  const pl = p => `<a class="mlink fb-nm" href="#player-${p.slug}">${esc(p.name)}</a> <span class="fb-mini">${p.grp}${p.posRank} · ${fv(p.value)}</span>`;
+  const rows = deals.map(d => `<tr><td class="l">${pl(d.a)}</td><td class="l">${tag(towner(CUR, d.B))} ${pl(d.b)}</td><td>${sgn(d.b.value - d.a.value)}</td><td class="pct"><b class="dh-up">${sgn(d.ga)}</b></td><td><span class="dh-up">${sgn(d.gb)}</span></td></tr>`).join("");
+  const mine = V.players.filter(p => p.team === A), need = Object.keys(TF_START).filter(g => g !== "K").map(g => { const l = mine.filter(p => p.grp === g).sort((a, b) => b.red - a.red).slice(0, TF_START[g]); const me = l.reduce((s, p) => s + p.red, 0); const lg = teams.map(t => V.players.filter(p => p.team === t.team && p.grp === g).sort((a, b) => b.red - a.red).slice(0, TF_START[g]).reduce((s, p) => s + p.red, 0)).sort((a, b) => b - a); return {g, me, rank: lg.findIndex(v => v <= me + 1e-9) + 1}; });
+  const needT = `<dl class="stats">${need.map(n => `<div><dt>${n.g} starters</dt><dd>${ord(n.rank)}</dd></div>`).join("")}</dl>`;
+  return subnav("finder") + head("Trade Finder", "One-for-one trades that are even in dynasty value and make both starting lineups better right now. Pick a team to see what is out there.") +
+    `<section class="panel"><div class="fb-pick">${picker("tfA", "Your team", A, teams.map(t => [t.team, t.name]))}${picker("tfB", "Trade partner", UI.tfB, [["all", "Any team"], ...teams.filter(t => t.team !== A).map(t => [t.team, t.name])])}</div>
+    <h2 class="panel-h">Where ${esc(tname(CUR, A))} ranks <span class="hint">starting lineup strength by position, of ${teams.length}</span></h2>${needT}
+    ${rows ? `<div class="scroll"><table class="fb-t"><thead><tr><th class="l">You give</th><th class="l">You get</th><th>Dynasty value gap</th><th>Your lineup</th><th>Their lineup</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="empty">No even one-for-one trade improves both lineups. Try another partner.</p>`}
+    <p class="foot pad">A trade is listed when the two players are within 12% in S&amp;F dynasty value and each team's best starting lineup gets stronger this season by redraft value. <b>Your lineup</b> and <b>Their lineup</b> show that gain. Each of your players appears at most three times. Check any pair in <a class="mlink" href="#compare">Trade Compare</a>.</p></section>`;
+}
+VIEWS.finder = vFinder;
+document.addEventListener("change", e => { const M = {tfA: v => { UI.tfA = +v; UI.tfB = "all"; }, tfB: v => { UI.tfB = v; }}; if (M[e.target.id]) { M[e.target.id](e.target.value); route(true); } });

@@ -10,12 +10,12 @@
 .plaque{background:linear-gradient(160deg,#eef2f5,#bfc5cb 55%,#8f979f);color:#101820;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 0 0 5px rgba(0,133,202,.45),0 2px 6px rgba(0,0,0,.15)}
 .sd-grid td:not(.l){background:rgba(0,133,202,calc(var(--h,0)*.6))}
 .fb-brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;min-width:0;flex:1 1 0}
-.fb-brand svg{width:74px;height:84px;flex:none}
+.fb-brand svg{width:82px;height:93px;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
 .fb-brand .fb-eye{display:block;font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .fb-brand .fb-name{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(30px,5vw,44px);line-height:.95;text-transform:uppercase;letter-spacing:.01em}
 .fb-brand .fb-name i{font-style:normal;color:var(--gold)}
 .fb-brand .fb-sub{display:inline-block;margin-top:5px;font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:var(--gold);color:#fff;padding:2px 8px;border-radius:2px}
-@media (max-width:700px){.fb-brand svg{width:48px;height:54px}.fb-brand .fb-sub{display:none}}
+@media (max-width:700px){.fb-brand svg{width:52px;height:59px}.fb-brand .fb-sub{display:none}}
 .fb-dim{position:fixed;inset:0;background:rgba(5,8,12,.6);z-index:80;display:grid;place-items:center;padding:16px}
 .fb-dim .pop h3{font-family:var(--font-display);font-weight:800;font-size:24px;text-transform:uppercase;margin:0 0 2px}
 .fb-x{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:18px;cursor:pointer}
@@ -75,3 +75,4 @@ th button.fb-s{font:inherit;font-weight:inherit;letter-spacing:inherit;text-tran
 .pop .fb-t{font-size:13.5px}
 .pl-sys td small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;line-height:1.3}.pl-sys td{vertical-align:middle}
 tr.pl-tot td{border-top:2px solid var(--gold);font-weight:700}
+.lg-t td{vertical-align:top;line-height:1.55}.lg-side{border-left:3px solid transparent}.lg-side.win{border-left-color:var(--gold);background:var(--sel)}.lg-h{margin-bottom:3px}
