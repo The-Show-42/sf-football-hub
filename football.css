@@ -45,3 +45,12 @@ th button.fb-s{font:inherit;font-weight:inherit;letter-spacing:inherit;text-tran
 .fb-tr ul{margin:4px 0 0;padding-left:18px;font-size:14px}
 .fb-nm{font-weight:600}
 .tc-shelf{grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border-bottom-color:#8f979f;box-shadow:0 5px 0 #4a525a}
+
+.fb-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface-2)}.fb-stack i{display:block;height:100%}
+.fb-cmp{display:grid;gap:2px;padding:0 14px 12px;max-height:560px;overflow:auto}
+.fb-cmp label{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.fb-cmp label:hover{background:var(--surface-2)}.fb-cmp label:has(input:checked){background:var(--sel);border-color:var(--sel-line)}
+.fb-cmp label.pk b{font-weight:600;color:var(--gold-txt)}
+.fb-cmp small{display:block;color:var(--muted);font-size:12px}.fb-cmp i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.fb-cmp input{width:18px;height:18px;accent-color:var(--gold)}
+#rkQ{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:180px}

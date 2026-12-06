@@ -3,18 +3,20 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FILES = ["league","seasons","teams","records","drafts","rosters","trades","picks","advanced","version"];
-let D = {}, A, L, P, CUR, ROUTE = "home";
-const UI = {season: null, week: null, draft: null, picks: null, trSeason: "all", trMgr: "all", rvA: null, rvB: null, sort: {}};
+let VP = {};
+let D = {}, A, L, P, V, CUR, ROUTE = "home";
+const UI = {rkPos: "all", rkOwn: "all", rkQ: "", cmpA: null, cmpB: null, cmpSel: {}, season: null, week: null, draft: null, picks: null, trSeason: "all", trMgr: "all", rvA: null, rvB: null, sort: {}};
 
 const NAVG = [["home","Home",[["home","Home"]]],
   ["teams","Teams",[["rosters","League Rosters"],["power","Power Rankings"]]],
-  ["trade","Trades",[["trades","Trade Log"],["trade-history","Trade History"],["picks","Draft Picks"]]],
+  ["players","Players",[["rankings","S&F Rankings"]]],
+  ["trade","Trades",[["trades","Trade Log"],["compare","Trade Compare"],["trade-history","Trade History"],["picks","Draft Picks"]]],
   ["draft","Drafts",[["draft-history","Draft History"]]],
   ["season","Season",[["season","Season Dashboard"],["scores","Scoreboard"]]],
   ["mgrs","Managers",[["managers","Managers"],["rivalries","Rivalries"],["former","Former Managers"]]],
   ["hist","League History",[["league-history","Overview"],["history","Hall of History"],["records","Record Book"]]],
   ["info","League Info",[["rules","Rules"],["methods","How the Numbers Work"]]]];
-const PAGE_BLURB = {rosters:"Every team's roster, record and picks", power:"Who is really the best team right now", trades:"Every trade this season", "trade-history":"Every trade since 2015, by season and manager", picks:"Who owns every future pick", "draft-history":"Every draft since 2009", season:"Luck, schedule strength and versus-all, every season", scores:"Every week's results", managers:"Career pages for every manager", rivalries:"Any two managers, every meeting", former:"Everyone who has run a team", "league-history":"Eighteen seasons at a glance", history:"Champions, distinctions and the ledger", records:"Legacy rankings, head-to-head and records", rules:"Rosters and league setup", methods:"What every number means"};
+const PAGE_BLURB = {rankings:"Dynasty values for every player, offense and defense", compare:"Put players and picks on each side and see who wins", rosters:"Every team's roster, record and picks", power:"Who is really the best team right now", trades:"Every trade this season", "trade-history":"Every trade since 2015, by season and manager", picks:"Who owns every future pick", "draft-history":"Every draft since 2009", season:"Luck, schedule strength and versus-all, every season", scores:"Every week's results", managers:"Career pages for every manager", rivalries:"Any two managers, every meeting", former:"Everyone who has run a team", "league-history":"Eighteen seasons at a glance", history:"Champions, distinctions and the ledger", records:"Legacy rankings, head-to-head and records", rules:"Rosters and league setup", methods:"What every number means"};
 
 // ---------- formatting ----------
 const f3 = x => x == null ? "—" : (x >= 1 ? "1.000" : x.toFixed(3).replace(/^0/, ""));
@@ -120,11 +122,60 @@ function vPower() {
   const cols = [["#", "pr", r => r.pr], ["Team", r => r.name.toLowerCase(), r => tlabel(CUR, r.team, {mgr: 1}), 1], ["Record", r => r.pct, r => `<b>${rec(r.w, r.l, r.t)}</b>`], ["Standings", "place", r => ord(r.place)],
     ["Versus all", r => r.vaPct, r => rec(r.vaW, r.vaL, r.vaT)], ["VA pct", "vaPct", r => f3(r.vaPct)], ["Points / game", "ppg", r => f1(r.ppg)], ["High", "hi", r => pts(r.hi)], ["Low", "lo", r => pts(r.lo)], ["Top-score weeks", "tops", r => r.tops || "—"], ["Luck", "luck", r => `<span class="${sgnCls(r.luck)}">${sgn(r.luck)}</span>`]];
   return subnav("power") + head(`${CUR} Power Rankings`, `The standings say who won. This says who has been best: every team's score measured against all ${s.teams.length - 1} other teams, every week, through week ${lastWeek(CUR)}.`) +
-    `<section class="panel">${sortable("power", cols, rows, [0, 1])}<p class="foot pad">Tap a column to sort. <b>Versus all</b> is a team's record if it had played the whole league every week. <b>Luck</b> is real wins minus the wins that play earned. A team ranked higher here than in the standings has been better than its record.</p></section>`;
+    `<section class="panel">${sortable("power", cols, rows, [0, 1])}<p class="foot pad">Tap a column to sort. <b>Versus all</b> is a team's record if it had played the whole league every week. <b>Luck</b> is real wins minus the wins that play earned. A team ranked higher here than in the standings has been better than its record.</p></section>${V ? dynastyPower() : ""}`;
+}
+function dynastyPower() {
+  const mx = Math.max(...V.teams.map(t => t.total));
+  const rows = V.teams.map(t => `<tr><td>${t.rank}</td><td class="l">${tlabel(CUR, t.team)}</td><td class="pct">${fi(t.total)}</td><td>${fi(t.offense)}</td><td>${fi(t.idp)}</td><td>${fi(t.picks)}</td><td>${t.age == null ? "—" : t.age.toFixed(1)}</td><td class="l" style="min-width:160px"><div class="fb-stack" title="Offense, defense, picks"><i style="width:${(100 * t.offense / mx).toFixed(1)}%;background:var(--gold)"></i><i style="width:${(100 * (t.idp + t.kicker) / mx).toFixed(1)}%;background:var(--navy-2)"></i><i style="width:${(100 * t.picks / mx).toFixed(1)}%;background:var(--navy-muted)"></i></div></td></tr>`).join("");
+  return `<section class="panel" style="margin-top:12px"><h2 class="panel-h">Dynasty power rankings <span class="hint">the whole roster's trade value, picks included</span></h2><div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Team</th><th>Total value</th><th>Offense</th><th>Defense</th><th>Picks</th><th>Avg age</th><th class="l">Offense · defense · picks</th></tr></thead><tbody>${rows}</tbody></table></div><p class="foot pad">Every player and future pick a team owns, added up. Average age is weighted by value, so it is the age of the players who matter. ${CREDIT()}</p></section>`;
+}
+const CREDIT = () => V ? `Offense and pick values: <a class="mlink" href="${esc(V.credit.url)}" target="_blank" rel="noopener">${esc(V.credit.text)}</a>. Defense and kickers: the hub's own model, from this league's scoring.` : "";
+
+// ---------- Players ----------
+function vRankings() {
+  if (!V) return `<p class="empty">Values are not loaded.</p>`;
+  const GR = {off: ["QB","RB","WR","TE"], idp: ["DL","LB","DB"]};
+  const q = UI.rkQ.trim().toLowerCase();
+  let list = V.players.filter(p => (UI.rkPos === "all" || p.grp === UI.rkPos || (GR[UI.rkPos] || []).includes(p.grp)) && (UI.rkOwn === "all" || (UI.rkOwn === "fa" ? p.team == null : String(p.team) === UI.rkOwn)) && (!q || p.name.toLowerCase().includes(q)));
+  const shown = list.slice(0, 400).map(p => ({...p}));
+  const cols = [["#", "rank", r => r.rank], ["Player", r => r.name.toLowerCase(), r => `<span class="fb-nm">${esc(r.name)}</span>`, 1], ["Pos", "grp", r => `${esc(r.pos)}<span class="fb-mini"> ${r.grp}${r.posRank}</span>`], ["NFL", r => r.nfl || "", r => esc(r.nfl || "—")], ["Age", "age", r => r.age == null ? "—" : r.age.toFixed(1)], ["Manager", r => r.team == null ? "zz" : (person(towner(CUR, r.team)) || {key: ""}).key, r => r.team == null ? `<span class="fb-mini">Free agent</span>` : tag(towner(CUR, r.team)), 1],
+    ["Value", "value", r => `<b>${fi(r.value)}</b>`], ["PPG " + CUR, "ppg26", r => r.ppg26 == null ? "—" : r.ppg26.toFixed(1)], ["Games", "g26", r => r.g26 || "—"], ["PPG " + (CUR - 1), "ppg25", r => r.ppg25 == null ? "—" : r.ppg25.toFixed(1)], ["30-day", r => r.trend30 == null ? -1e8 : r.trend30, r => r.trend30 == null ? "" : `<span class="${r.trend30 > 0 ? "dh-up" : r.trend30 < 0 ? "dh-dn" : ""}">${r.trend30 > 0 ? "+" : r.trend30 < 0 ? "−" : ""}${Math.abs(r.trend30) || "—"}</span>`]];
+  const teams = seasonA(CUR).teams.slice().sort((a, b) => a.name.localeCompare(b.name));
+  return subnav("rankings") + head("S&F Rankings", `Dynasty trade value for every player who matters in this league: offense, defense and kickers on one scale, built for a 1QB league with ${L.numStarters} starters.`) +
+    `<section class="panel"><div class="fb-pick">${picker("rkPos", "Position", UI.rkPos, [["all","All positions"],["off","Offense"],["idp","Defense"],"QB","RB","WR","TE",["DL","DL (EDR, IL)"],"LB",["DB","DB (CB, S)"],"K"])}${picker("rkOwn", "Team", UI.rkOwn, [["all","Everyone"],["fa","Free agents"], ...teams.map(t => [t.team, t.name])])}<label class="sd-pick"><span>Search</span><input type="search" id="rkQ" value="${esc(UI.rkQ)}" placeholder="Player name" autocomplete="off"></label></div>
+    ${sortable("rank", cols, shown, [0, 1])}<p class="foot pad">${list.length > 400 ? `Showing the top 400 of ${list.length}. ` : `${list.length} players. `}Tap a column to sort. <b>Value</b> runs from 0 to 10,000. <b>PPG</b> is points per game under this league's scoring. <b>30-day</b> is the market's move over the last month. ${CREDIT()} <a class="mlink" href="#methods">How the values work →</a></p></section>`;
+}
+
+// ---------- Trade Compare ----------
+function vCompare() {
+  if (!V) return `<p class="empty">Values are not loaded.</p>`;
+  const teams = seasonA(CUR).teams.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const mine = Object.values(P).find(p => p.id === "720259");
+  const a = UI.cmpA && teams.some(t => String(t.team) === String(UI.cmpA)) ? +UI.cmpA : (mine && mine.team) || teams[0].team;
+  const b = UI.cmpB && String(UI.cmpB) !== String(a) && teams.some(t => String(t.team) === String(UI.cmpB)) ? +UI.cmpB : teams.find(t => t.team !== a).team;
+  const assets = t => [...V.players.filter(p => p.team === t).map(p => ({k: "p|" + p.name + "|" + p.pos, label: p.name, sub: `${p.pos}${p.nfl ? " · " + p.nfl : ""}${p.age ? " · " + p.age.toFixed(0) : ""}`, v: p.value})),
+    ...V.picks.filter(k => k.owner === t && k.round <= 5).sort((x, y) => x.season - y.season || x.round - y.round).map(k => ({k: `k|${k.season}|${k.round}|${k.from}`, label: `${k.season} round ${k.round}`, sub: `${k.season === Math.min(...D.picks.seasons) && k.tier ? k.tier + " · " : ""}${k.traded ? "from " + k.fromName : "own pick"}`, v: k.value, pick: 1}))];
+  const side = (t, key) => { const as = assets(t), sel = UI.cmpSel[key + t] || (UI.cmpSel[key + t] = {}); const chosen = as.filter(x => sel[x.k]); const tot = chosen.reduce((n, x) => n + x.v, 0);
+    return {t, as, chosen, tot, html: `<div><h3 class="pad" style="margin:12px 0 6px">${tlabel(CUR, t)} gives <span class="fb-mini">${chosen.length} picked · ${fi(tot)}</span></h3><div class="fb-cmp">${as.map(x => `<label${x.pick ? ' class="pk"' : ""}><input type="checkbox" data-cmp="${key + t}" value="${esc(x.k)}"${sel[x.k] ? " checked" : ""}><span><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></span><i>${fi(x.v)}</i></label>`).join("")}</div></div>`}; };
+  const A1 = side(a, "a"), B1 = side(b, "b");
+  let verdict = `<p class="empty">Tick the players and picks each team gives up.</p>`;
+  if (A1.chosen.length || B1.chosen.length) {
+    const big = Math.max(A1.tot, B1.tot), diff = Math.abs(A1.tot - B1.tot), pctd = big ? diff / big : 0;
+    const win = A1.tot === B1.tot ? null : (A1.tot > B1.tot ? b : a);   // the team receiving more value
+    const word = pctd <= 0.05 ? "An even trade." : pctd <= 0.15 ? "A slight edge." : pctd <= 0.30 ? "A clear win." : "A lopsided trade.";
+    const best = [...A1.chosen, ...B1.chosen].sort((x, y) => y.v - x.v)[0];
+    verdict = `<dl class="stats"><div><dt>${esc(tname(CUR, a))} gives</dt><dd>${fi(A1.tot)}</dd></div><div><dt>${esc(tname(CUR, b))} gives</dt><dd>${fi(B1.tot)}</dd></div><div><dt>Gap</dt><dd>${fi(diff)}</dd></div><div><dt>Gap, share of the bigger side</dt><dd>${(100 * pctd).toFixed(0)}%</dd></div></dl>
+      <p class="pad" style="margin:10px 0 12px;font-size:16px"><b>${word}</b> ${win && pctd > 0.05 ? `${tlabel(CUR, win)} comes out ahead by ${fi(diff)}.` : ""} ${best ? `The best piece in the deal is <b>${esc(best.label)}</b> (${fi(best.v)}).` : ""}</p>`;
+  }
+  const opt = teams.map(t => [t.team, t.name]);
+  return subnav("compare") + head("Trade Compare", "Tick what each team gives up. The hub adds up the dynasty value on each side.") + `<div class="stack">
+    <section class="panel"><h2 class="panel-h">The trade <button type="button" class="yr-b" id="cmpClear" style="margin-left:auto">Clear</button></h2><div class="fb-pick">${picker("cmpA", "Team", a, opt)}${picker("cmpB", "Trading with", b, opt.filter(o => o[0] !== a))}</div>${verdict}</section>
+    <section class="panel"><div class="grid2">${A1.html}${B1.html}</div><p class="foot pad">Values are added up as they stand. Within 5% is even, within 15% a slight edge, within 30% a clear win. One star is usually worth more than two lesser players with the same total, so weigh the best piece in the deal. Picks cover rounds 1 to 5. ${CREDIT()}</p></section></div>`;
 }
 function vTeam(slug) {
   const p = Object.values(P).find(p => p.slug === slug && p.active); if (!p) return vRosters();
   const y = CUR, r = trow(y, p.team), c = A.careers[p.id], ros = D.rosters.rosters.find(x => x.team === p.team);
+  const tv = V && V.teams.find(t => t.team === p.team);
   const grid = (seasonA(y).grid || {})[p.team] || [];
   const sched = grid.map(g => `<tr><td>${g.wk}</td><td class="l">${tlabel(y, g.opp)}</td><td><b class="${g.res === "W" ? "dh-up" : g.res === "L" ? "dh-dn" : ""}" style="margin:0">${g.res}</b></td><td>${pts(g.pts)}–${pts(g.oppPts)}</td><td>${g.beat} of ${g.of}</td></tr>`).join("");
   const mine = D.picks.picks.filter(k => k.owner === p.team);
@@ -132,18 +183,20 @@ function vTeam(slug) {
   const picks = Object.keys(byYear).sort().map(yy => `<tr><td class="l"><b>${yy}</b></td><td class="l">${byYear[yy].sort((a, b) => a.round - b.round).map(k => `<span class="pill${k.traded ? " gold" : ""}" title="${k.traded ? "From " + esc(k.fromName) : "Own pick"}">Rd ${k.round}${k.traded ? " · " + esc(k.fromName) : ""}</span>`).join(" ")}</td><td>${byYear[yy].length}</td></tr>`).join("");
   const tr = D.trades.filter(t => t.season === y && t.sides.some(s => s.team === p.team)).map(tradeHtml).join("");
   return subnav("rosters") + `<div class="mhead${p.photo ? "" : " nophoto"}" style="--team:${p.color}">${p.photo ? `<img src="${p.photo}" alt="">` : ""}<div class="body"><p class="eyebrow">${esc(p.name)}${p.known && p.username ? " · " + esc(p.username) : ""}</p><h1>${esc(r.name)}</h1>
-    <div class="mline"><span class="pill gold">${rec(r.w, r.l, r.t)} · ${ord(r.place)}</span><span class="pill">${pts(r.pf)} points for</span><span class="pill">Versus all ${rec(r.vaW, r.vaL, r.vaT)}</span><span class="pill">Luck ${sgn(r.luck)}</span></div>
-    <div class="mlinks"><a href="#manager-${p.slug}">Career page</a><a href="#rosters">All rosters</a><a href="https://www.fleaflicker.com/nfl/leagues/${L.leagueId}/teams/${p.team}" target="_blank" rel="noopener">On Fleaflicker ↗</a></div></div></div>
+    <div class="mline"><span class="pill gold">${rec(r.w, r.l, r.t)} · ${ord(r.place)}</span><span class="pill">${pts(r.pf)} points for</span><span class="pill">Versus all ${rec(r.vaW, r.vaL, r.vaT)}</span><span class="pill">Luck ${sgn(r.luck)}</span>${tv ? `<span class="pill">Roster value ${fi(tv.total)} · ${ord(tv.rank)}</span>` : ""}</div>
+    <div class="mlinks"><a href="#manager-${p.slug}">Career page</a>${V ? `<a href="#compare">Trade Compare</a>` : ""}<a href="#rosters">All rosters</a><a href="https://www.fleaflicker.com/nfl/leagues/${L.leagueId}/teams/${p.team}" target="_blank" rel="noopener">On Fleaflicker ↗</a></div></div></div>
     ${FOLDALL}<div class="stack">
     <section class="panel"><dl class="stats"><div><dt>Record</dt><dd>${rec(r.w, r.l, r.t)}</dd></div><div><dt>Points / game</dt><dd>${f1(r.ppg)}</dd></div><div><dt>Expected wins</dt><dd>${f1(r.xW)}</dd></div><div><dt>Luck</dt><dd>${sgn(r.luck)}</dd></div><div><dt>Schedule</dt><dd>${f3(r.sos)}</dd></div><div><dt>Career titles</dt><dd>${c.titles.length}</dd></div></dl></section>
-    ${fold("Roster", ros ? `<div class="grid2 pad" style="padding-top:10px;padding-bottom:12px"><div><table>${rosterRows(ros, 0)}</table></div><div><table>${rosterRows(ros, 1)}</table></div></div>` : `<p class="empty">No roster on file.</p>`, `${ros ? ros.players.length : 0} players`)}
+    ${fold("Roster", ros ? `<div class="grid2 pad" style="padding-top:10px;padding-bottom:12px"><div><table>${rosterRows(ros, 0)}</table></div><div><table>${rosterRows(ros, 1)}</table></div></div>${V ? `<p class="foot pad">Sorted by dynasty value. ${CREDIT()}</p>` : ""}` : `<p class="empty">No roster on file.</p>`, `${ros ? ros.players.length : 0} players`)}
     ${fold(`${y} week by week`, `<div class="scroll"><table class="fb-t"><thead><tr><th>Wk</th><th class="l">Opponent</th><th></th><th>Score</th><th>Teams beaten</th></tr></thead><tbody>${sched}</tbody></table></div><p class="foot pad">Teams beaten is how many of the other ${seasonA(y).teams.length - 1} teams this score would have beaten that week.</p>`)}
     ${fold("Draft picks owned", picks ? `<div class="scroll"><table><thead><tr><th class="l">Draft</th><th class="l">Rounds</th><th>Picks</th></tr></thead><tbody>${picks}</tbody></table></div><p class="foot pad">Blue picks came in a trade, with the team they came from.</p>` : `<p class="empty">No picks on file.</p>`)}
     ${fold(`Trades in ${y}`, tr || `<p class="empty">No trades this season.</p>`)}</div>`;
 }
 function rosterRows(ros, half) {
   const off = ["QB","RB","WR","TE","K","P","D/ST"]; const ps = ros.players.filter(p => off.includes(p.pos) === (half === 0)).sort((a, b) => posIdx(a.pos) - posIdx(b.pos) || a.name.localeCompare(b.name));
-  return `<thead><tr><th class="l" colspan="3">${half === 0 ? "Offense and kicker" : "Defense"} · ${ps.length}</th></tr></thead><tbody>${ps.map(p => `<tr><td class="l" style="width:44px;color:var(--muted)"><b>${esc(p.pos || "")}</b></td><td class="l">${esc(p.name)}</td><td style="color:var(--muted)">${esc(p.nfl || "")}</td></tr>`).join("")}</tbody>`;
+  const val = p => { const x = VP[p.id]; return x ? x.value : 0; };
+  if (V) ps.sort((a, b) => val(b) - val(a));
+  return `<thead><tr><th class="l" colspan="3">${half === 0 ? "Offense and kicker" : "Defense"} · ${ps.length}</th>${V ? "<th>Value</th>" : ""}</tr></thead><tbody>${ps.map(p => `<tr><td class="l" style="width:44px;color:var(--muted)"><b>${esc(p.pos || "")}</b></td><td class="l">${esc(p.name)}</td><td style="color:var(--muted)">${esc(p.nfl || "")}</td>${V ? `<td class="pct">${val(p) ? fi(val(p)) : "—"}</td>` : ""}</tr>`).join("")}</tbody>`;
 }
 
 // ---------- Trades ----------
@@ -398,11 +451,12 @@ function vMethods() {
   const it = (k, t) => `<div><dt>${k}</dt><dd>${t}</dd></div>`;
   return subnav("methods") + head("How the Numbers Work", "Every number on the hub, in plain words.") + `<div class="stack">
     ${fold("The weekly numbers", `<dl class="hof-dl">${it("Versus all", "Each week a team's score is compared with every other team's score, as if it had played the whole league. Beat 9 of the other 11 and the week goes down as 9-2.")}${it("Expected wins", "The share of the league a team beat each week, added up. Beating 9 of 11 is worth 0.82 of a win. It is the record a team would expect against an average schedule.")}${it("Luck", "Real wins minus expected wins, with a tie counting as half a win. Above zero means the schedule handed out wins the scoring did not earn.")}${it("Strength of schedule", "How well a team's opponents played in the weeks they met, measured by versus-all percentage. An average opponent is .500.")}${it("Schedule swap", "A team's own scores replayed against another team's opponents, week by week. When the borrowed schedule has a team facing itself, it plays that schedule's owner. Swapped games are decided on points alone.")}${it("Power rankings", "Teams ranked by versus-all percentage for the season so far.")}</dl><p class="foot pad">Weekly numbers cover 2015 on, the seasons with every score on file.</p>`)}
+    ${V ? fold("Player and pick values", `<dl class="hof-dl">${it("The scale", "Every player and pick is priced from 0 to 10,000 so that offense, defense, kickers and picks can be added up and compared.")}${it("Offense", `Quarterbacks, running backs, receivers and tight ends carry the 1QB dynasty market value from <a class="mlink" href="${esc(V.credit.url)}" target="_blank" rel="noopener">RosterAudit.com</a>, used as published.`)}${it("Defense", `No free market prices defensive players, so the hub prices them. Every NFL player's ${CUR - 1} and ${CUR} games are scored with this league's rules. A player's points per game is 70% this season and 30% last. What counts is how far that sits above replacement level: the best player who would not start in a 12-team league with this lineup (${V.model.replacement.DL} a game on the line, ${V.model.replacement.LB} at linebacker, ${V.model.replacement.DB} in the secondary). Each point above replacement is priced at ${fi(V.model.rate)}, the rate the market pays for the same edge from an offensive player aged 25 to 28.`)}${it("Reliability", `Defensive scoring carries over from one season to the next less reliably than offensive scoring, so each group is marked down by the measured difference: linemen keep ${Math.round(100 * V.model.reliability.DL)}% of the price, linebackers ${Math.round(100 * V.model.reliability.LB)}% and defensive backs ${Math.round(100 * V.model.reliability.DB)}%.`)}${it("Age", "A dynasty roster is held for years, so defenders 26 and younger carry a premium of 10 to 15%, and the price falls each year from 29 on.")}${it("Kickers", "Priced the same way from points above a replacement kicker, capped at 400.")}${it("Picks", "Rounds 1 to 5 carry RosterAudit.com's rookie-pick values. Next year's picks are early, mid or late by Fleaflicker's projected draft order; later years are priced as mid picks. Rounds 6 and later carry a token value.")}${it("Trade Compare", "Adds up each side as it stands. Within 5% is even, within 15% a slight edge, within 30% a clear win.")}</dl>`) : ""}
     ${fold("Careers and history", `<dl class="hof-dl">${it("Records", "Regular-season records come from the league's own results. Two 2015 games that finished level on points were decided by the league's tiebreak, and those results stand.")}${it("Playoffs", "Only championship-bracket games count: first round, semifinals, the final and the third-place game. Consolation games never count toward records, streaks or head-to-head.")}${it("Legacy points", "Title 10, runner-up 5, playoff trip 2, regular-season first place 3.")}${it("Results grade", "For a finished season: 55 points for winning percentage, 25 for versus-all percentage (winning percentage again in the Yahoo years), plus a bracket bonus of 20 for a title, 15 for runner-up, 12 for third, 10 for fourth and 6 for a first-round exit. A is 75 or better, B 58, C 40, D 28, so an even record that misses the playoffs is a low C.")}${it("Streaks", "Consecutive wins or losses across regular-season and championship-bracket games, carried from one season into the next.")}${it("The Yahoo years", yahooNote)}${it("Manager names", "A manager appears under his real name where his Fleaflicker account has been matched to him, and under his Fleaflicker username otherwise.")}</dl>`)}</div>`;
 }
 
 // ---------- shell ----------
-const VIEWS = {home: vHome, rosters: vRosters, power: vPower, trades: vTrades, "trade-history": vTradeHist, picks: vPicks, "draft-history": vDraftHist, season: vSeason, scores: vScores, managers: vManagers, rivalries: vRivalries, former: vFormer, "league-history": vLeagueHistory, history: vHistory, records: vRecords, rules: vRules, methods: vMethods};
+const VIEWS = {home: vHome, rosters: vRosters, power: vPower, rankings: vRankings, compare: vCompare, trades: vTrades, "trade-history": vTradeHist, picks: vPicks, "draft-history": vDraftHist, season: vSeason, scores: vScores, managers: vManagers, rivalries: vRivalries, former: vFormer, "league-history": vLeagueHistory, history: vHistory, records: vRecords, rules: vRules, methods: vMethods};
 function route(keepScroll) {
   const h = ROUTE; let html, active = h;
   if (h.startsWith("team-")) { html = vTeam(h.slice(5)); active = "rosters"; }
@@ -430,6 +484,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-close]") || t.id === "fbDim") { closePop(); return; }
   if (t.closest("#btMore")) { $("bsheet").classList.contains("open") ? closeSheet() : openSheet(); return; }
   if (t.id === "bsdim") { closeSheet(); return; }
+  if (t.closest("#cmpClear")) { UI.cmpSel = {}; route(true); return; }
   if (t.closest("#themeBtn")) { setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true); return; }
   const sr = t.closest("#gres button"); if (sr) { $("gres").hidden = true; $("gq").value = ""; go(sr.dataset.go); return; }
   if (!t.closest(".gsearch")) $("gres").hidden = true;
@@ -437,9 +492,12 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closePop(); closeSheet(); $("gres").hidden = true; } });
 document.addEventListener("change", e => {
   const t = e.target, v = t.value;
-  const M = {sdYear: () => { UI.season = v === "career" ? "career" : +v; UI.week = null; }, scYear: () => { UI.season = +v; UI.week = null; }, scWeek: () => { UI.week = +v; }, draftYear: () => { UI.draft = +v; }, pickYear: () => { UI.picks = +v; }, trSeason: () => { UI.trSeason = v; }, trMgr: () => { UI.trMgr = v; }, rvA: () => { UI.rvA = v; }, rvB: () => { UI.rvB = v; }};
-  if (M[t.id]) { M[t.id](); route(true); }
+  const M = {sdYear: () => { UI.season = v === "career" ? "career" : +v; UI.week = null; }, scYear: () => { UI.season = +v; UI.week = null; }, scWeek: () => { UI.week = +v; }, draftYear: () => { UI.draft = +v; }, pickYear: () => { UI.picks = +v; }, rkPos: () => { UI.rkPos = v; }, rkOwn: () => { UI.rkOwn = v; }, cmpA: () => { UI.cmpA = v; }, cmpB: () => { UI.cmpB = v; }, trSeason: () => { UI.trSeason = v; }, trMgr: () => { UI.trMgr = v; }, rvA: () => { UI.rvA = v; }, rvB: () => { UI.rvB = v; }};
+  if (M[t.id]) { M[t.id](); route(true); return; }
+  if (t.dataset && t.dataset.cmp) { (UI.cmpSel[t.dataset.cmp] || (UI.cmpSel[t.dataset.cmp] = {}))[t.value] = t.checked; route(true); }
 });
+let rkTimer = null;
+document.addEventListener("input", e => { if (e.target.id !== "rkQ") return; UI.rkQ = e.target.value; clearTimeout(rkTimer); rkTimer = setTimeout(() => { route(true); const i = $("rkQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
 function setTheme(th, save) { document.documentElement.dataset.theme = th; $("themeBtn").textContent = th === "dark" ? "Light" : "Dark"; if (save) { try { localStorage.setItem("sff-theme", th); } catch (err) {} } }
 
 // ---------- search ----------
@@ -468,6 +526,8 @@ $("gq").addEventListener("input", e => {
     const got = await Promise.all(FILES.map(f => f === "version" ? v : fetch(`data/${f}.json${q}`).then(r => { if (!r.ok) throw new Error(f); return r.json(); })));
     FILES.forEach((f, i) => D[f] = got[i]);
     A = D.advanced; L = D.league; P = A.people; CUR = L.current;
+    V = await fetch(`data/values.json${q}`).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (V) V.players.forEach(p => { if (p.id != null) VP[p.id] = p; });
     $("statusText").textContent = v.built ? "Updated " + new Date(v.built).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "League data loaded";
     $("dot").classList.add("ok");
     ROUTE = location.hash.slice(1) || "home"; route();
