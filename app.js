@@ -248,7 +248,7 @@ function vScores() {
 function bio(p, c) {
   const s = [], n = c.seasons, span = p.first === p.last ? `${p.first}` : `${p.first} to ${p.active ? "today" : p.last}`;
   if (p.id === "720259") s.push("The Commissioner, and the man the league is named for.");
-  s.push(`${p.active ? "Has run" : "Ran"} a team for ${plural(n, "season")}, ${span}.`);
+  s.push(`Has ${plural(n, "season")} on file, ${span}.`);
   if (c.titles.length) s.push(`${c.titles.length === 1 ? "Champion" : WORDS[c.titles.length] ? c.titles.length + "-time champion" : "Champion"} (${yrs(c.titles)}).`);
   else if (c.runnerUps.length) s.push(`Reached the final in ${yrs(c.runnerUps)} and is still chasing a first title.`);
   if (c.playoffs.length) s.push(`Made the championship bracket ${plural(c.playoffs.length, "time")}${c.regFirsts.length ? ` and finished first in the regular season ${plural(c.regFirsts.length, "time")}` : ""}.`);
@@ -267,7 +267,7 @@ function vManagers() {
 function vFormer() {
   const rows = Object.values(P).filter(p => !p.active).map(p => ({...A.careers[p.id], p}));
   const cols = [["Manager", r => r.p.name.toLowerCase(), r => r.p.orphan ? `<span class="fb-nm">${esc(r.p.name)}</span> <span class="fb-mini">no manager on file</span>` : `<a class="mlink" href="#manager-${r.p.slug}">${esc(r.p.name)}</a>`, 1], ["Years", r => r.p.last, r => r.p.first === r.p.last ? r.p.first : `${r.p.first}–${r.p.last}`], ["Seasons", "seasons", r => r.seasons], ["Record", r => r.pct, r => `<b>${rec(r.w, r.l, r.t)}</b>`], ["Pct", "pct", r => f3(r.pct)], ["Playoff trips", r => r.playoffs.length, r => r.playoffs.length || "—"], ["Playoff record", r => r.pw - r.pl, r => r.pw + r.pl ? prec(r) : "—"], ["Titles", r => r.titles.length, r => r.titles.length ? `<span class="pill gold">${yrs(r.titles)}</span>` : "—"], ["Legacy pts", "legacy", r => r.legacy]];
-  return subnav("former") + head("Former Managers", "Everyone who has run a team on Fleaflicker and since moved on.") + `<section class="panel">${sortable("former", cols, rows, [1, -1])}<p class="foot pad">Three 2018 teams have no manager on file at Fleaflicker and are listed under their team names.</p></section>`;
+  return subnav("former") + head("Former Managers", "Everyone on file who has run a team and since moved on.") + `<section class="panel">${sortable("former", cols, rows, [1, -1])}<p class="foot pad">Three 2018 teams have no manager on file at Fleaflicker and are listed under their team names.</p></section>`;
 }
 function vManager(slug) {
   const p = Object.values(P).find(p => p.slug === slug); if (!p) return vManagers();
@@ -340,7 +340,7 @@ function vLeagueHistory() {
 }
 function vHistory() {
   const ch = A.champions.slice().reverse();
-  const plaques = `<div class="plaques">${ch.map(c => `<button type="button" class="plaque" data-goseason="${c.season}" style="--team:${col(c.owner)}" aria-label="${c.season} champion ${esc(c.owner ? P[c.owner].name : c.name)}"><span class="py">${c.season}</span><span class="pc">Champion</span><b>${esc(c.owner ? P[c.owner].name : c.name)}</b><span class="pn">${c.owner ? esc(c.name) + " · " : ""}${WORDS[c.nth]} title</span></button>`).join("")}</div><p class="foot pad">Tap a plaque for that season. A team name alone means a Yahoo-era champion whose manager has not been matched yet.</p>`;
+  const plaques = `<div class="plaques">${ch.map(c => `<button type="button" class="plaque" data-goseason="${c.season}" style="--team:${col(c.owner)}" aria-label="${c.season} champion ${esc(c.owner ? P[c.owner].name : c.name)}"><span class="py">${c.season}</span><span class="pc">Champion</span><b>${esc(c.owner ? P[c.owner].name : c.name)}</b><span class="pn">${c.owner ? esc(c.name) + " · " : ""}${WORDS[c.nth]} title</span></button>`).join("")}</div><p class="foot pad">Tap a plaque for that season.${ch.some(c => !c.owner) ? " A team name alone means a Yahoo-era champion whose manager has not been matched yet." : ""}</p>`;
   const tc = {}; A.champions.forEach(c => { if (c.owner) (tc[c.owner] = tc[c.owner] || []).push(c.season); });
   const owners = Object.keys(tc).sort((a, b) => tc[b].length - tc[a].length || tc[a][0] - tc[b][0]);
   let run = null; A.champions.forEach((c, i) => { if (!c.owner) return; let n = 1; while (A.champions[i + n] && A.champions[i + n].owner === c.owner && A.champions[i + n].season === c.season + n) n++; if (!run || n > run.n) run = {o: c.owner, n, from: c.season, to: c.season + n - 1}; });
