@@ -95,7 +95,7 @@ function vHome() {
   const lg = A.legacy.slice(0, 5).map((r, i) => `<tr><td>${i + 1}</td><td class="l">${olabel(r.id)}</td><td class="pct">${r.legacy}</td><td>${r.titles || "—"}</td><td>${r.playoffs || "—"}</td><td>${rec(r.w, r.l, r.t)}</td></tr>`).join("");
   const tr = D.trades.slice(0, 3).map(tradeHtml).join("");
   return hero + `<div class="stack" style="margin-top:12px">
-    ${lw ? fold(`Week ${lw} results`, wk, `<a href="#scores">Every week ›</a>`) : ""}
+    ${lw ? fold(`Week ${lw} results`, wk, `<a href="#scores">Every week ›</a>`, "hmWeek") : ""}
     ${fold(`${CUR} standings`, standingsMini(CUR), `<a href="#season">Season Dashboard ›</a>`)}
     ${fold(`Power rankings · the top five`, power, "by versus-all record: every team against the whole league, every week")}
     ${fold("Latest trades", tr || `<p class="empty">No trades yet this season.</p>`, `<a href="#trades">Trade Log ›</a>`)}
@@ -505,7 +505,7 @@ function route(keepScroll) {
   $("view").innerHTML = html;
   const g = (NAVG.find(g => g[2].some(p => p[0] === active)) || NAVG[0])[0];
   $("nav").innerHTML = NAVG.map(([k, l, pg]) => `<a href="#${pg[0][0]}" data-g="${k}"${k === g ? ' aria-current="page"' : ""}>${k === "hist" ? '<span class="lg">League </span>History' : esc(l)}</a>`).join("");
-  document.querySelectorAll("#btab [data-bt]").forEach(a => a.classList.toggle("on", a.dataset.bt === g || (a.dataset.bt === "more" && !["home","teams","season","mgrs"].includes(g))));
+  document.querySelectorAll("#btab [data-bt]").forEach(a => a.classList.toggle("on", a.dataset.bt === g || (a.dataset.bt === "more" && !["home","teams","season","players"].includes(g))));
   if (!keepScroll) window.scrollTo(0, 0);
   document.title = (h === "home" ? "" : ((document.querySelector("#view h1") || {}).textContent || "") + " · ") + "S&F Football";
 }

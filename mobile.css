@@ -1,0 +1,132 @@
+/* ===== S&F Football: app shell =====
+   Desktop keeps the full masthead with the crest. Phones (700px and under) get a sports-app layout:
+   slim app bar, swipeable score strip, quick tiles, pill tabs, bottom tab bar and pop-ups that slide up as sheets. */
+
+/* ---- every screen ---- */
+.fb-brand svg{width:98px;height:102px}
+.m-ib,.m-only{display:none}
+.m-toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:120;display:flex;gap:12px;align-items:center;background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 10px 9px 18px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
+.m-toast button{font:inherit;font-weight:700;border:0;border-radius:999px;background:var(--gold);color:#fff;padding:7px 14px;cursor:pointer}
+@media (min-width:701px){.m-toast{bottom:22px}}
+
+/* ---- phones ---- */
+@media (max-width:700px){
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.m-only{display:block}
+
+/* app bar */
+.mast{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.mast .top{flex-wrap:nowrap;align-items:center;gap:8px;padding-block:7px;min-height:54px;box-sizing:border-box;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.m-ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;cursor:pointer}
+.m-ib[hidden]{display:none}
+.m-ib svg{width:22px;height:22px}
+.m-ib:active{background:rgba(255,255,255,.2)}
+.fb-brand{gap:9px;flex:1 1 0;min-width:0}
+.fb-brand svg{width:40px;height:42px;filter:none}
+.fb-brand .fb-eye,.fb-brand .fb-sub{display:none}
+.fb-brand .fb-name{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mast .status{display:none}
+.mast .gsearch{display:none}
+body.m-search .mast .gsearch{display:block;position:absolute;left:0;right:0;top:100%;max-width:none;margin:0;background:var(--navy);padding:4px 12px 12px;box-shadow:0 10px 18px rgba(0,0,0,.3)}
+body.m-search .mast .gsearch input{min-height:44px;font-size:16px}
+body.m-search .mast .gsearch ul{left:12px;right:12px;top:calc(100% - 4px);max-height:60vh}
+body.m-search #mSearch{background:var(--gold)}
+
+/* page body */
+main#view{padding:12px 12px 24px}
+.panel{border-radius:14px}
+.sec-head{margin-bottom:10px}
+.sec-head h1{font-size:27px;line-height:1.02}
+.sec-head p{font-size:13.5px;line-height:1.4}
+body.m-nav #view>*{animation:mIn .2s ease-out both}
+
+/* section pills, pinned under the app bar */
+.subnav{position:sticky;top:var(--mh,54px);z-index:25;gap:6px;margin:-12px -12px 12px;padding:9px 12px;border:0;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.subnav a{font-size:13.5px;letter-spacing:.04em;padding:7px 13px;margin:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+.subnav a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:#fff}
+
+/* home: score strip and quick tiles */
+.m-top{margin:0 0 12px}
+.m-strip-h{display:flex;align-items:baseline;gap:8px;margin:2px 0 8px}
+.m-strip-h b{font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.m-strip-h span{font-size:12px;color:var(--muted)}
+.m-strip-h a{margin-left:auto;font-size:13px;font-weight:700;color:var(--gold-txt);text-decoration:none}
+.m-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px;padding:2px 12px 10px;scroll-padding-left:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.m-strip::-webkit-scrollbar{display:none}
+.m-sc{cursor:pointer;flex:0 0 76%;max-width:300px;box-sizing:border-box;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px 8px;text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(16,24,32,.06)}
+.m-sc small{display:flex;justify-content:space-between;font-family:var(--font-display);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.m-sc small i{font-style:normal;color:var(--gold-txt)}
+.m-sc div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:3px 0;font-size:14.500px}
+.m-sc div>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-sc .tag{pointer-events:none}
+.m-sc div b{font-family:var(--font-display);font-weight:800;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+.m-sc div.l{color:var(--muted)}.m-sc div.l b{font-weight:600}
+.m-sc div.w .fb-nm{font-weight:700}
+.m-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 0}
+.m-quick a{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;text-decoration:none;color:var(--ink);font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;padding:10px 2px 8px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.m-quick a:active{background:var(--sel)}
+.m-quick svg{width:26px;height:26px;color:var(--gold)}
+.hx{padding:14px!important;gap:10px;border-radius:14px}
+.hero .hx h1{font-size:26px;margin:2px 0 0}
+.hx-txt p,.hx-facts,.hm-pages,#hmWeek{display:none!important}
+.hx-clock{padding:8px 12px}.hx-clock b{font-size:32px!important}.hx-clock span{font-size:13.500px!important}
+.hero{margin-bottom:12px}
+
+/* add-to-home-screen card */
+.m-inst{display:flex;gap:10px;align-items:center;background:var(--navy);color:#fff;border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.m-inst img{width:44px;height:44px;border-radius:10px;flex:none}
+.m-inst p{margin:0;font-size:13px;line-height:1.35;flex:1;min-width:0;color:#d5dbe3}
+.m-inst p b{display:block;color:#fff;font-size:14.500px}
+.m-inst button{flex:none;font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:8px 13px;cursor:pointer;background:var(--gold);color:#fff}
+.m-inst button.x{background:none;color:#9fb0c6;padding:6px 4px;font-size:20px;line-height:1}
+
+/* filters: two-up */
+.fb-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;padding:10px 12px}
+.fb-pick>*{min-width:0;margin:0}
+.fb-pick select,.fb-pick input{width:100%;box-sizing:border-box;min-height:40px;padding:7px 10px}
+.fb-pick>:last-child:nth-child(odd){grid-column:1/-1}
+.rk-about{margin:0 12px 10px;padding:10px 12px;position:relative}
+.rk-about p{font-size:13.500px;line-height:1.45}
+.rk-about:not(.open){max-height:92px;overflow:hidden;cursor:pointer}
+.rk-about:not(.open)::after{content:"Read more";position:absolute;left:0;right:0;bottom:0;padding:26px 12px 7px;font-size:12.500px;font-weight:700;color:var(--gold-txt);background:linear-gradient(180deg,transparent,var(--surface-2) 55%)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px;align-items:end}
+.filters>*{min-width:0;margin:0}
+.filters select,.filters input{width:100%;box-sizing:border-box}
+.filters .grow,.filters>:last-child:nth-child(odd){grid-column:1/-1}
+
+/* tables swipe edge to edge */
+.scroll{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+td,th{font-size:13.500px}
+
+/* bottom tab bar */
+body:not(.embed-small) .btab{border-top:1px solid rgba(255,255,255,.12);background:#0d141b;box-shadow:0 -6px 20px rgba(0,0,0,.22);padding-top:5px;opacity:1}
+.btab a,.btab button{font-size:10.500px;letter-spacing:.05em;gap:1px;color:#aeb8c4;-webkit-user-select:none;user-select:none}
+.btab svg{width:23px;height:23px;padding:3px 17px;box-sizing:content-box;border-radius:999px;transition:background .15s}
+.btab .on{color:#fff}
+.btab .on svg{background:rgba(25,150,216,.3);color:#6cc4f2}
+.btab a:active svg,.btab button:active svg{background:rgba(255,255,255,.14)}
+
+/* More sheet */
+body:not(.embed-small) .bsheet.open{max-height:82dvh;overflow:auto;overscroll-behavior:contain;animation:mUp .22s ease-out}
+.bsheet .m-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.bsheet .m-tools button{font:inherit;font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);padding:11px 12px;cursor:pointer}
+.bsheet .m-tools button.pri{background:var(--gold);border-color:var(--gold);color:#fff;grid-column:1/-1}
+.bsheet .m-how{font-size:14px;line-height:1.5;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--sel);color:var(--ink)}
+
+/* pop-ups slide up as sheets */
+.fb-dim{place-items:end stretch;padding:0}
+.fb-dim .pop,.fb-dim .pop.wide{max-width:none;width:100%;box-sizing:border-box;border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;max-height:90dvh;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;animation:mUp .24s ease-out}
+.fb-dim .pop h3{font-size:21px;padding-right:44px}
+.fb-x{position:sticky;float:right;top:0;right:0;margin:-6px -2px 0 8px;width:38px;height:38px;z-index:3}
+
+@keyframes mIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes mUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){body.m-nav #view>*,.fb-dim .pop,.bsheet.open{animation:none!important}}
+}
+
+/* ---- opened from the Home Screen ---- */
+@media (display-mode:standalone){
+body{overscroll-behavior-y:none}
+.mast,.btab,.subnav{-webkit-user-select:none;user-select:none}
+a,button{-webkit-touch-callout:none}
+.m-inst{display:none!important}
+}
