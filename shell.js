@@ -86,7 +86,7 @@
   function installCard() {
     let off = false; try { off = localStorage.getItem("sff-inst-x") === "1"; } catch (err) {}
     if (off || standalone() || !(deferred || isIOS)) return "";
-    return `<div class="m-inst"><img src="img/app-192.png?v=3" alt=""><p><b>Get the S&amp;F Football app</b>${deferred ? "Add it to your Home Screen. It opens full screen, like any other app." : IOS_HOW}</p>${deferred ? `<button type="button" data-minstall="1">Install</button>` : ""}<button type="button" class="x" data-minstx="1" aria-label="Hide this">×</button></div>`;
+    return `<div class="m-inst"><img src="img/app-192.png?v=4" alt=""><p><b>Get the S&amp;F Football app</b>${deferred ? "Add it to your Home Screen. It opens full screen, like any other app." : IOS_HOW}</p>${deferred ? `<button type="button" data-minstall="1">Install</button>` : ""}<button type="button" class="x" data-minstx="1" aria-label="Hide this">×</button></div>`;
   }
   async function doInstall() { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (err) {} deferred = null; const c = document.querySelector(".m-inst"); if (c) c.remove(); }
 
