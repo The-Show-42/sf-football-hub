@@ -14,8 +14,15 @@
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .m-only{display:block}
 
+/* locked app frame: the page itself never scrolls, only the middle does, so the top bar and the bottom tab bar cannot move or bounce */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body:not(.embed-small){position:fixed;inset:0;display:flex;flex-direction:column;padding-bottom:0;touch-action:pan-x pan-y}
+main#view{flex:1 1 0;min-height:0;width:auto;max-width:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+main#view::before{content:"";float:left;width:0;height:calc(100% + 1px)}
+body:not(.embed-small) .btab{position:relative;flex:none;left:auto;right:auto;bottom:auto}
+
 /* app bar */
-.mast{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.mast{position:relative;flex:none;z-index:40;padding-top:env(safe-area-inset-top,0px);box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .mast .top{flex-wrap:nowrap;align-items:center;gap:8px;padding-block:7px;min-height:54px;box-sizing:border-box;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 .m-ib{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;cursor:pointer}
 .m-ib[hidden]{display:none}
@@ -41,7 +48,7 @@ main#view{padding:12px 12px 24px}
 body.m-nav #view>*{animation:mIn .2s ease-out both}
 
 /* section pills, pinned under the app bar */
-.subnav{position:sticky;top:var(--mh,54px);z-index:25;gap:6px;margin:-12px -12px 12px;padding:9px 12px;border:0;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.subnav{position:sticky;top:-12px;z-index:25;gap:6px;margin:-12px -12px 12px;padding:9px 12px;border:0;background:var(--bg);box-shadow:0 1px 0 var(--line)}
 .subnav a{font-size:13.5px;letter-spacing:.04em;padding:7px 13px;margin:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
 .subnav a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:#fff}
 

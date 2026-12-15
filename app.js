@@ -506,7 +506,7 @@ function route(keepScroll) {
   const g = (NAVG.find(g => g[2].some(p => p[0] === active)) || NAVG[0])[0];
   $("nav").innerHTML = NAVG.map(([k, l, pg]) => `<a href="#${pg[0][0]}" data-g="${k}"${k === g ? ' aria-current="page"' : ""}>${k === "hist" ? '<span class="lg">League </span>History' : esc(l)}</a>`).join("");
   document.querySelectorAll("#btab [data-bt]").forEach(a => a.classList.toggle("on", a.dataset.bt === g || (a.dataset.bt === "more" && !["home","teams","season","players"].includes(g))));
-  if (!keepScroll) window.scrollTo(0, 0);
+  if (!keepScroll) { window.scrollTo(0, 0); const sv = document.getElementById("view"); if (sv) sv.scrollTop = 0; }
   document.title = (h === "home" ? "" : ((document.querySelector("#view h1") || {}).textContent || "") + " · ") + "S&F Football";
 }
 function go(h) { if (location.hash.slice(1) === h) { ROUTE = h; route(); } else location.hash = h; }
