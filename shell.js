@@ -99,16 +99,6 @@
     sheet.insertAdjacentHTML("afterbegin", `<div class="grab"></div><div class="m-tools">${!standalone() && deferred ? `<button type="button" class="pri" data-minstall="1">Install the S&amp;F Football app</button>` : ""}<button type="button" data-mtheme="1">${dark ? "Light mode" : "Dark mode"}</button><button type="button" data-mrefresh="1">Refresh data</button></div>${how}`);
   }).observe(sheet, {childList: true, attributes: true, attributeFilter: ["class"]});
 
-  // ---------- Home Screen app: fill the whole screen ----------
-  function fitApp() {
-    if (!standalone() || !phone()) return;
-    const portrait = matchMedia("(orientation: portrait)").matches;
-    const full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-    const h = Math.max(innerHeight, document.documentElement.clientHeight, full || 0);
-    document.documentElement.style.setProperty("--app-h", h + "px");
-  }
-  fitApp(); window.addEventListener("resize", fitApp); window.addEventListener("orientationchange", () => setTimeout(fitApp, 300));
-
   // ---------- first paint ----------
   const view = $id("view");
   if (view) new MutationObserver(() => { if (!view.querySelector(":scope > p.empty:only-child") || /didn't load/.test(view.textContent)) hideSplash(); syncBar(); const cur = view.querySelector('.subnav a[aria-current="page"]'), sn = cur && cur.parentNode; if (sn && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = cur.offsetLeft - (sn.clientWidth - cur.offsetWidth) / 2; }).observe(view, {childList: true});

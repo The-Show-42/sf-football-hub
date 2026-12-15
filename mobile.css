@@ -131,11 +131,11 @@ body:not(.embed-small) .bsheet.open{max-height:82dvh;overflow:auto;overscroll-be
 }
 
 /* ---- opened from the Home Screen ---- */
-/* iPhone Home Screen apps with a see-through status bar size the page short by the status bar's height, leaving a gap under the tab bar.
-   The frame is sized to the full screen (shell.js sets the exact height), and anything under the bar is the bar's color. */
+/* iOS 26 Home Screen apps with a see-through status bar (WebKit bug 301108) shrink the screen by the status bar's height
+   while the page is no taller than that shrunken screen, leaving a strip under the tab bar. A page one status bar taller gets the full screen;
+   the 100lvh cap keeps it from scrolling. */
 @media (display-mode:standalone) and (max-width:700px){
-html{background:#0d141b}
-body:not(.embed-small){bottom:auto;height:100lvh;height:var(--app-h,100lvh)}
+html{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));background:#0d141b}
 }
 @media (display-mode:standalone){
 body{overscroll-behavior-y:none}
