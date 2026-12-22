@@ -17,7 +17,7 @@
   setTimeout(hideSplash, 6000);
 
   // ---------- phone app bar ----------
-  const ROOTS = ["", "home", "scores", "rankings", "rosters"];
+  const ROOTS = ["", "home", "scores", "rookies", "rankings", "rosters"];
   const here = () => location.hash.slice(1) || "home";
   let depth = 0;
   function syncBar() {
@@ -52,6 +52,9 @@
     impact: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
     trades: '<path d="M5 7h14M5 12h14M5 17h9"/>',
     rookies: '<path d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6-5.400-3-5.400 3 1.200-6L3.300 9.300l6.100-.700z"/>',
+    compare: '<path d="M12 4v16M5 20h14M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z"/>',
+    lab: '<path d="M3 5c4 9 9 12 18 13M3 20h18"/>',
+    picks: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.500h6V4M8.500 10h7M8.500 14h7"/>',
     managers: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/>',
     records: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.500 5M17 6h3c0 3-1.500 4.500-3.500 5M12 14v4M8 21h8"/>'
   };
@@ -72,7 +75,9 @@
       const cards = (live ? scoreCards(CUR, live, "In progress") : "") + (last ? scoreCards(CUR, last, "Final") : "");
       if (cards) strip = `<div class="m-strip-h"><b>Scores</b><span>${live ? `Week ${live.week} in progress` : `Week ${last.week} final`}</span><a href="#scores">Every week ›</a></div><div class="m-strip">${cards}</div>`;
     } catch (err) {}
-    const quick = `<nav class="m-quick" aria-label="Shortcuts">${QUICK.map(([k, l]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${l}</a>`).join("")}</nav>`;
+    const off = window.offSeason && offSeason(); if (off) strip = "";
+    const Q = off ? [["finder", "Trade Finder"], ["compare", "Trade Compare"], ["rookies", "Rookie Board"], ["lab", "Pick Values"], ["picks", "Draft Picks"], ["rankings", "Rankings"], ["managers", "Managers"], ["records", "Record Book"]] : QUICK;
+    const quick = `<nav class="m-quick" aria-label="Shortcuts">${Q.map(([k, l]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${l}</a>`).join("")}</nav>`;
     return `<div class="m-only m-top">${installCard()}${strip}${quick}</div>`;
   }
   if (typeof VIEWS === "object" && VIEWS.home) { const base = VIEWS.home; VIEWS.home = () => homeTop() + base(); }

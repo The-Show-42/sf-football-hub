@@ -135,7 +135,7 @@ function dynastyPower() {
   const rows = V.teams.map(t => `<tr><td>${t.rank}</td><td class="l">${tlabel(CUR, t.team)}</td><td class="pct">${t.index}</td><td>${fv(t.total)}</td><td>${fv(t.offense)}</td><td>${fv(t.idp)}</td><td>${fv(t.picks)}</td><td>${t.age == null ? "—" : t.age.toFixed(1)}</td><td class="l" style="min-width:160px"><div class="fb-stack" title="Offense, defense, picks"><i style="width:${(100 * t.offense / mx).toFixed(1)}%;background:var(--gold)"></i><i style="width:${(100 * (t.idp + t.kicker) / mx).toFixed(1)}%;background:var(--navy-2)"></i><i style="width:${(100 * t.picks / mx).toFixed(1)}%;background:var(--navy-muted)"></i></div></td></tr>`).join("");
   return `<section class="panel" style="margin-top:12px"><h2 class="panel-h">Dynasty power rankings <span class="hint">every player's S&amp;F dynasty value, picks included</span></h2><div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Team</th><th>Strength</th><th>Total value</th><th>Offense</th><th>Defense</th><th>Picks</th><th>Avg age</th><th class="l">Offense · defense · picks</th></tr></thead><tbody>${rows}</tbody></table></div><p class="foot pad"><b>Strength</b> is each roster's total value as a share of the league's best roster, which is 100. Total value adds up every player and future pick a team owns; one player runs from 0 to 100. Average age is weighted by value, so it is the age of the players who matter. ${CREDIT()}</p></section>`;
 }
-const CREDIT = () => V ? `Order inside each position from FantasyPros, FantasyCalc and <a class="mlink" href="${esc(V.credit.url)}" target="_blank" rel="noopener">RosterAudit.com</a>; priced in S&amp;F scoring. Pick values by RosterAudit.com, moved onto the S&amp;F scale.` : "";
+const CREDIT = () => V ? `Order inside each position from FantasyPros, FantasyCalc and <a class="mlink" href="${esc(V.credit.url)}" target="_blank" rel="noopener">RosterAudit.com</a>; priced in S&amp;F scoring. Picks are priced by what S&amp;F drafts have returned.` : "";
 
 // ---------- Players ----------
 function vRankings() {
@@ -219,7 +219,7 @@ function vTeam(slug) {
   const sched = grid.map(g => `<tr><td>${g.wk}</td><td class="l">${tlabel(y, g.opp)}</td><td><b class="${g.res === "W" ? "dh-up" : g.res === "L" ? "dh-dn" : ""}" style="margin:0">${g.res}</b></td><td>${pts(g.pts)}–${pts(g.oppPts)}</td><td>${g.beat} of ${g.of}</td></tr>`).join("");
   const mine = D.picks.picks.filter(k => k.owner === p.team);
   const byYear = {}; mine.forEach(k => (byYear[k.season] = byYear[k.season] || []).push(k));
-  const picks = Object.keys(byYear).sort().map(yy => `<tr><td class="l"><b>${yy}</b></td><td class="l">${byYear[yy].sort((a, b) => a.round - b.round).map(k => `<span class="pill${k.traded ? " gold" : ""}" title="${k.traded ? "From " + esc(k.fromName) : "Own pick"}">Rd ${k.round}${k.traded ? " · " + esc(k.fromName) : ""}</span>`).join(" ")}</td><td>${byYear[yy].length}</td></tr>`).join("");
+  const picks = Object.keys(byYear).sort().map(yy => `<tr><td class="l"><b>${yy}</b></td><td class="l">${byYear[yy].sort((a, b) => a.round - b.round).map(k => pickBtn(k, `Rd ${k.round}${k.traded ? " · " + esc(k.fromName) : ""}`)).join(" ")}</td><td>${byYear[yy].length}</td></tr>`).join("");
   const tr = D.trades.filter(t => t.season === y && t.sides.some(s => s.team === p.team)).map(tradeHtml).join("");
   return subnav("rosters") + `<div class="mhead${p.photo ? "" : " nophoto"}" style="--team:${p.color}">${p.photo ? `<img src="${p.photo}" alt="">` : ""}<div class="body"><p class="eyebrow">${esc(p.name)}${p.known && p.username ? " · " + esc(p.username) : ""}</p><h1>${esc(r.name)}</h1>
     <div class="mline"><span class="pill gold">${rec(r.w, r.l, r.t)} · ${ord(r.place)}</span><span class="pill">${pts(r.pf)} points for</span><span class="pill">Versus all ${rec(r.vaW, r.vaL, r.vaT)}</span><span class="pill">Luck ${sgn(r.luck)}</span>${tv ? `<span class="pill">Roster value ${fv(tv.total)} · ${ord(tv.rank)}</span>` : ""}</div>
@@ -228,7 +228,7 @@ function vTeam(slug) {
     <section class="panel"><dl class="stats"><div><dt>Record</dt><dd>${rec(r.w, r.l, r.t)}</dd></div><div><dt>Points / game</dt><dd>${f1(r.ppg)}</dd></div><div><dt>Expected wins</dt><dd>${f1(r.xW)}</dd></div><div><dt>Luck</dt><dd>${sgn(r.luck)}</dd></div><div><dt>Schedule</dt><dd>${f3(r.sos)}</dd></div><div><dt>Career titles</dt><dd>${c.titles.length}</dd></div></dl></section>
     ${fold("Roster", ros ? `<div class="grid2 pad" style="padding-top:10px;padding-bottom:12px"><div><table>${rosterRows(ros, 0)}</table></div><div><table>${rosterRows(ros, 1)}</table></div></div>${V ? `<p class="foot pad">Sorted by dynasty value, on a 0 to 100 scale. Tap a value to see how it was built. ${CREDIT()}</p>` : ""}` : `<p class="empty">No roster on file.</p>`, `${ros ? ros.players.length : 0} players`)}
     ${fold(`${y} week by week`, `<div class="scroll"><table class="fb-t"><thead><tr><th>Wk</th><th class="l">Opponent</th><th></th><th>Score</th><th>Teams beaten</th></tr></thead><tbody>${sched}</tbody></table></div><p class="foot pad">Teams beaten is how many of the other ${seasonA(y).teams.length - 1} teams this score would have beaten that week.</p>`)}
-    ${fold("Draft picks owned", picks ? `<div class="scroll"><table><thead><tr><th class="l">Draft</th><th class="l">Rounds</th><th>Picks</th></tr></thead><tbody>${picks}</tbody></table></div><p class="foot pad">Blue picks came in a trade, with the team they came from.</p>` : `<p class="empty">No picks on file.</p>`)}
+    ${fold("Draft picks owned", picks ? `<div class="scroll"><table><thead><tr><th class="l">Draft</th><th class="l">Rounds</th><th>Picks</th></tr></thead><tbody>${picks}</tbody></table></div><p class="foot pad">A team name on a pick means it came in a trade. Tap any pick for its price and history.</p>` : `<p class="empty">No picks on file.</p>`)}
     ${fold(`Trades in ${y}`, tr || `<p class="empty">No trades this season.</p>`)}</div>`;
 }
 function rosterRows(ros, half) {
@@ -241,7 +241,7 @@ function rosterRows(ros, half) {
 // ---------- Trades ----------
 function tradeHtml(t) {
   const d = new Date(t.date + "T12:00:00Z").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
-  return `<div class="fb-tr"><h3>${d}</h3><div class="sides">${t.sides.map(s => { const o = towner(t.season, s.team); return `<div>${o ? tag(o) + " " : ""}<b>${esc(s.name)}</b> <span class="fb-mini">received</span><ul>${s.get.map(g => g.kind === "pick" ? `<li>${g.season} round ${g.round} pick</li>` : `<li>${plink(g.name, g.id)} <span class="fb-mini">${esc(g.pos || "")}${g.nfl ? " · " + esc(g.nfl) : ""}</span></li>`).join("") || "<li>Nothing listed</li>"}</ul></div>`; }).join("")}</div></div>`;
+  return `<div class="fb-tr"><h3>${d}</h3><div class="sides">${t.sides.map(s => { const o = towner(t.season, s.team); return `<div>${o ? tag(o) + " " : ""}<b>${esc(s.name)}</b> <span class="fb-mini">received</span><ul>${s.get.map(g => g.kind === "pick" ? `<li>${roundBtn(g.round, `${g.season} round ${g.round} pick`)}</li>` : `<li>${plink(g.name, g.id)} <span class="fb-mini">${esc(g.pos || "")}${g.nfl ? " · " + esc(g.nfl) : ""}</span></li>`).join("") || "<li>Nothing listed</li>"}</ul></div>`; }).join("")}</div></div>`;
 }
 function vTrades() {
   const list = D.trades.filter(t => t.season === CUR);
@@ -264,8 +264,8 @@ function vPicks() {
   const ps = D.picks.picks.filter(p => p.season === y), traded = ps.filter(p => p.traded);
   const tm = seasonA(CUR).teams;
   const sum = tm.map(t => { const mine = ps.filter(p => p.owner === t.team); return [t, mine]; }).sort((a, b) => b[1].length - a[1].length)
-    .map(([t, mine]) => `<tr><td class="l">${tlabel(CUR, t.team)}</td><td>${mine.filter(p => p.round <= 3).length}</td><td class="pct">${mine.length}</td><td class="l">${mine.filter(p => p.traded).sort((a, b) => a.round - b.round).map(p => `<span class="pill gold">Rd ${p.round} · ${esc(p.fromName)}</span>`).join(" ") || `<span class="fb-mini">None</span>`}</td></tr>`).join("");
-  const tr = traded.sort((a, b) => a.round - b.round).map(p => `<tr><td>${p.round}</td><td class="l">${tlabel(CUR, p.from)}</td><td class="l">${tlabel(CUR, p.owner)}</td></tr>`).join("");
+    .map(([t, mine]) => `<tr><td class="l">${tlabel(CUR, t.team)}</td><td>${mine.filter(p => p.round <= 3).length}</td><td class="pct">${mine.length}</td><td class="l">${mine.filter(p => p.traded).sort((a, b) => a.round - b.round).map(p => pickBtn(p, `Rd ${p.round} · ${esc(p.fromName)}`)).join(" ") || `<span class="fb-mini">None</span>`}</td></tr>`).join("");
+  const tr = traded.sort((a, b) => a.round - b.round).map(p => `<tr><td>${pickBtn(p, p.round)}</td><td class="l">${tlabel(CUR, p.from)}</td><td class="l">${tlabel(CUR, p.owner)}</td></tr>`).join("");
   return subnav("picks") + head("Draft Picks", "Who owns every pick in the coming drafts, and which ones have changed hands.", picker("pickYear", "Draft", y, ys)) + FOLDALL + `<div class="stack">
     ${fold(`Picks owned · ${y} draft`, `<div class="scroll"><table class="fb-t"><thead><tr><th class="l">Team</th><th>Rounds 1 to 3</th><th>All picks</th><th class="l">Picks from trades</th></tr></thead><tbody>${sum}</tbody></table></div>`)}
     ${fold(`Traded picks · ${y} draft`, traded.length ? `<div class="scroll"><table class="fb-t"><thead><tr><th>Round</th><th class="l">Original team</th><th class="l">Now owned by</th></tr></thead><tbody>${tr}</tbody></table></div>` : `<p class="empty">No picks in this draft have changed hands.</p>`, `${traded.length} of ${ps.length}`)}</div>`;
@@ -507,6 +507,7 @@ function route(keepScroll) {
   $("nav").innerHTML = NAVG.map(([k, l, pg]) => `<a href="#${pg[0][0]}" data-g="${k}"${k === g ? ' aria-current="page"' : ""}>${k === "hist" ? '<span class="lg">League </span>History' : esc(l)}</a>`).join("");
   document.querySelectorAll("#btab [data-bt]").forEach(a => a.classList.toggle("on", a.dataset.bt === g || (a.dataset.bt === "more" && !["home","teams","season","players"].includes(g))));
   if (!keepScroll) { window.scrollTo(0, 0); const sv = document.getElementById("view"); if (sv) sv.scrollTop = 0; }
+  if (window.afterRoute) window.afterRoute(h, g);
   document.title = (h === "home" ? "" : ((document.querySelector("#view h1") || {}).textContent || "") + " · ") + "S&F Football";
 }
 function go(h) { if (location.hash.slice(1) === h) { ROUTE = h; route(); } else location.hash = h; }
@@ -570,7 +571,7 @@ $("gq").addEventListener("input", e => {
     A = D.advanced; L = D.league; P = A.people; CUR = L.current;
     V = await fetch(`data/values.json${q}`).then(r => r.ok ? r.json() : null).catch(() => null);
     if (V) V.players.forEach(p => { if (p.id != null) VP[p.id] = p; VS[p.slug] = p; const k = nkey(p.name); if (!VN[k] || p.team != null) VN[k] = p; });
-    $("statusText").textContent = v.built ? "Updated " + new Date(v.built).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"}) : "League data loaded";
+    $("statusText").textContent = v.built ? "Updated " + new Date(v.built).toLocaleDateString("en-US", {month: "short", day: "numeric"}) : "League data loaded";
     $("dot").classList.add("ok");
     ROUTE = location.hash.slice(1) || "home"; route();
   } catch (err) {

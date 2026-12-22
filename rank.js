@@ -322,9 +322,9 @@ function vFinder() {
   if (UI.tfA == null || !teams.some(t => String(t.team) === String(UI.tfA))) UI.tfA = teams[0].team;
   const A = +UI.tfA, others = teams.filter(t => t.team !== A && (UI.tfB === "all" || String(t.team) === String(UI.tfB)));
   let deals = []; others.forEach(t => deals = deals.concat(tfDeals(A, t.team)));
-  deals.sort((x, y) => y.score - x.score);
+  const onB = p => window.onBlock && onBlock(p) ? 1 : 0; deals.sort((x, y) => (onB(y.a) + onB(y.b)) - (onB(x.a) + onB(x.b)) || y.score - x.score);
   const seen = {}; deals = deals.filter(d => { const k = d.a.slug; seen[k] = (seen[k] || 0) + 1; return seen[k] <= 3; }).slice(0, 25);
-  const pl = p => `<a class="mlink fb-nm" href="#player-${p.slug}">${esc(p.name)}</a> <span class="fb-mini">${p.grp}${p.posRank} · ${fv(p.value)}</span>`;
+  const pl = p => `<a class="mlink fb-nm" href="#player-${p.slug}">${esc(p.name)}</a> <span class="fb-mini">${p.grp}${p.posRank} · ${fv(p.value)}</span>${onB(p) ? ` <a class="pill gold" href="#block">On the block</a>` : ""}`;
   const rows = deals.map(d => `<tr><td class="l">${pl(d.a)}</td><td class="l">${tag(towner(CUR, d.B))} ${pl(d.b)}</td><td>${sgn(d.b.value - d.a.value)}</td><td class="pct"><b class="dh-up">${sgn(d.ga)}</b></td><td><span class="dh-up">${sgn(d.gb)}</span></td></tr>`).join("");
   const mine = V.players.filter(p => p.team === A), need = Object.keys(TF_START).filter(g => g !== "K").map(g => { const l = mine.filter(p => p.grp === g).sort((a, b) => b.red - a.red).slice(0, TF_START[g]); const me = l.reduce((s, p) => s + p.red, 0); const lg = teams.map(t => V.players.filter(p => p.team === t.team && p.grp === g).sort((a, b) => b.red - a.red).slice(0, TF_START[g]).reduce((s, p) => s + p.red, 0)).sort((a, b) => b - a); return {g, me, rank: lg.findIndex(v => v <= me + 1e-9) + 1}; });
   const needT = `<dl class="stats">${need.map(n => `<div><dt>${n.g} starters</dt><dd>${ord(n.rank)}</dd></div>`).join("")}</dl>`;
@@ -332,7 +332,7 @@ function vFinder() {
     `<section class="panel"><div class="fb-pick">${picker("tfA", "Your team", A, teams.map(t => [t.team, t.name]))}${picker("tfB", "Trade partner", UI.tfB, [["all", "Any team"], ...teams.filter(t => t.team !== A).map(t => [t.team, t.name])])}</div>
     <h2 class="panel-h">Where ${esc(tname(CUR, A))} ranks <span class="hint">starting lineup strength by position, of ${teams.length}</span></h2>${needT}
     ${rows ? `<div class="scroll"><table class="fb-t"><thead><tr><th class="l">You give</th><th class="l">You get</th><th>Dynasty value gap</th><th>Your lineup</th><th>Their lineup</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="empty">No even one-for-one trade improves both lineups. Try another partner.</p>`}
-    <p class="foot pad">A trade is listed when the two players are within 12% in S&amp;F dynasty value and each team's best starting lineup gets stronger this season by redraft value. <b>Your lineup</b> and <b>Their lineup</b> show that gain. Each of your players appears at most three times. Check any pair in <a class="mlink" href="#compare">Trade Compare</a>.</p></section>`;
+    <p class="foot pad">A trade is listed when the two players are within 12% in S&amp;F dynasty value and each team's best starting lineup gets stronger this season by redraft value. <b>Your lineup</b> and <b>Their lineup</b> show that gain. Each of your players appears at most three times. Players on the Trading Block are listed first. Check any pair in <a class="mlink" href="#compare">Trade Compare</a>.</p></section>`;
 }
 VIEWS.finder = vFinder;
 document.addEventListener("change", e => { const M = {tfA: v => { UI.tfA = +v; UI.tfB = "all"; }, tfB: v => { UI.tfB = v; }}; if (M[e.target.id]) { M[e.target.id](e.target.value); route(true); } });

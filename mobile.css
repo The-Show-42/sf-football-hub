@@ -28,15 +28,39 @@ body:not(.embed-small) .btab{position:relative;flex:none;left:auto;right:auto;bo
 .m-ib[hidden]{display:none}
 .m-ib svg{width:22px;height:22px}
 .m-ib:active{background:rgba(255,255,255,.2)}
-.fb-brand{gap:9px;flex:1 1 0;min-width:0}
-.fb-brand svg{width:40px;height:42px;filter:none}
-.fb-brand .fb-eye,.fb-brand .fb-sub{display:none}
-.fb-brand .fb-name{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mast .status{display:none}
-.mast .gsearch{display:none}
-body.m-search .mast .gsearch{display:block;position:absolute;left:0;right:0;top:100%;max-width:none;margin:0;background:var(--navy);padding:4px 12px 12px;box-shadow:0 10px 18px rgba(0,0,0,.3)}
-body.m-search .mast .gsearch input{min-height:44px;font-size:16px}
-body.m-search .mast .gsearch ul{left:12px;right:12px;top:calc(100% - 4px);max-height:60vh}
+/* full header at the top of a page, like the baseball hub */
+.mast .top{flex-wrap:wrap;row-gap:9px;padding-block:10px 12px}
+.fb-brand{gap:14px;flex:1 1 0;min-width:0}
+.fb-brand svg{width:74px;height:77px}
+.fb-brand .fb-eye{font-size:11px;display:block}.fb-brand .fb-sub{display:inline-block;font-size:10.500px}
+.fb-brand .fb-name{font-size:clamp(25px,8.4vw,33px);white-space:nowrap}
+@media(max-width:374px){.fb-brand .fb-sub{font-size:8.5px;letter-spacing:.1em;padding-inline:6px}.m-slim .fb-brand .fb-name{display:none}}
+#mSearch{display:none}
+.mast .status{order:3;width:100%;display:flex;gap:9px;font-size:13px}
+.mast .status .themebtn{display:none}
+.mast .status .hb{height:34px}
+.mast .gsearch{order:4;width:100%;max-width:none;margin:0;display:block}
+.mast .gsearch input{min-height:42px;font-size:16px;width:100%;box-sizing:border-box}
+/* slim once the page scrolls */
+.m-slim .mast .top{flex-wrap:nowrap;padding-block:7px}
+.m-slim .fb-brand{gap:9px}.m-slim .fb-brand svg{width:40px;height:42px}
+.m-slim .fb-brand .fb-eye,.m-slim .fb-brand .fb-sub,.m-slim .mast .status>.dot,.m-slim #statusText,.m-slim .hb.me span,.m-slim .mast .gsearch{display:none}
+.m-slim .fb-brand .fb-name{font-size:21px;overflow:hidden;text-overflow:ellipsis}
+.m-slim .mast .status{order:2;width:auto;flex:none;gap:6px}.m-slim .hb{padding:0 9px}.m-slim .hb.me i{width:14px;height:14px}
+.m-slim #mSearch{display:grid;order:3;width:34px;height:34px}
+body.m-slim.m-search .mast .gsearch{display:block;position:absolute;left:0;right:0;top:100%;background:var(--navy);padding:4px 12px 12px;box-shadow:0 10px 18px rgba(0,0,0,.3);box-sizing:border-box}
+.mast:has(#mBack:not([hidden])) .fb-brand{gap:9px;min-width:0}
+body:not(.m-slim) .mast:has(#mBack:not([hidden])) .fb-brand svg{width:58px;height:60px}
+body:not(.m-slim) .mast:has(#mBack:not([hidden])) .fb-brand .fb-name{font-size:clamp(20px,6.9vw,28px)}
+body:not(.m-slim) .mast:has(#mBack:not([hidden])) .fb-brand .fb-sub{font-size:clamp(7.5px,2.35vw,10px);letter-spacing:.1em;padding-inline:6px;white-space:nowrap}
+.m-slim .mast .fb-brand{flex:1 1 0;min-width:0}.m-slim .fb-brand>span{min-width:0;overflow:hidden}
+.m-slim .fb-brand .fb-name{font-size:clamp(14px,4.6vw,19px);white-space:nowrap}
+.m-slim .mast:has(#mBack:not([hidden])) .fb-brand .fb-name{font-size:clamp(12px,3.7vw,16px)}
+.m-slim .mast:has(#mBack:not([hidden])) .fb-brand svg{width:32px;height:34px}
+.fb-t.codes td:first-child{max-width:44vw;overflow:hidden;text-overflow:ellipsis}.fb-t.codes .t-code{font-size:16px;letter-spacing:.04em}
+.stats.four{grid-template-columns:1fr 1fr}
+.mast .gsearch ul{max-height:50vh}
+body.on-chat .t-msgs{height:calc(100dvh - 430px);min-height:220px}
 body.m-search #mSearch{background:var(--gold)}
 
 /* page body */

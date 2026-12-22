@@ -2,7 +2,7 @@
 // Makes the hub installable and lets it open without a connection.
 // League data and the page itself always come from the network first, so the hub shows the newest numbers;
 // the saved copy is only used when the network is slow or missing.
-const CACHE = "sff-1";
+const CACHE = "sff-2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sff-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -48,4 +48,15 @@ self.addEventListener("message", e => {
       if (await c.match(key)) return;
       const res = await fetch(url, sameOrigin(u) ? {} : {mode: "no-cors"}); await save(key, res, u); } catch (err) {}
   }))));
+});
+
+// phone alerts
+const badge = n => { try { if (typeof n !== "number" || !self.navigator.setAppBadge) return; return (n > 0 ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge()).catch(() => {}); } catch (err) {} };
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  e.waitUntil(self.registration.showNotification(d.title || "S&F Football", {body: d.body || "", tag: d.tag || undefined, icon: "img/app-192.png?v=4", badge: "img/icon-48.png?v=3", data: {url: d.url || ""}}).then(() => badge(d.badge)));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close(); const u = String((e.notification.data || {}).url || ""), url = new URL("./" + (/^#[a-z-]*$/.test(u) ? u : ""), self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(cs => { const c = cs.find(c => c.url.startsWith(self.registration.scope)); if (c) return c.focus().then(() => c.postMessage({type: "go", url})); return self.clients.openWindow(url); }));
 });
