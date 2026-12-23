@@ -106,3 +106,7 @@ tr.pl-tot td{border-top:2px solid var(--gold);font-weight:700}
 tr.me-row>td{background:var(--sel-tint)}.me-row .fb-nm{font-weight:800}
 
 @media(min-width:721px){.mast .fb-brand{flex:none}.mast .fb-brand .fb-name{white-space:nowrap}}
+.lv{font-style:normal;color:#c62828!important;font-weight:800}.lv::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+[data-theme=dark] .lv{color:#ff7a70!important}
+.fb-game{position:relative}.fb-game em{display:block;flex-basis:100%;font-style:normal;font-size:12px;color:var(--muted)}.fb-game>div:has(em){flex-wrap:wrap}
+.fb-game>div:has(em)>span{flex:1 1 0;min-width:0}

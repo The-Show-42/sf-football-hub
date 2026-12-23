@@ -59,11 +59,12 @@
     records: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.500 5M17 6h3c0 3-1.500 4.500-3.500 5M12 14v4M8 21h8"/>'
   };
   const QUICK = [["rankings", "Rankings"], ["finder", "Trade Finder"], ["season", "Standings"], ["impact", "League Impact"], ["trades", "Trade Log"], ["rookies", "Rookie Board"], ["managers", "Managers"], ["records", "Record Book"]];
-  function scoreCards(y, w, state) {
+  function scoreCards(y, w) {
     return w.games.map(g => {
+      const on = !g.final && !!(g.as || g.hs), state = g.final ? "Final" : on ? "Live" : "Up next";
       const aw = g.ar === "WIN", hw = g.hr === "WIN", fin = g.final;
-      const row = (t, s, win, lose) => `<div class="${win ? "w" : lose ? "l" : ""}"><span>${tlabel(y, t)}</span><b>${fin || g.as || g.hs ? pts(s) : "–"}</b></div>`;
-      return `<div class="m-sc" role="link" tabindex="0" data-mgo="scores"><small><span>Week ${w.week}</span><i>${state}</i></small>${row(g.a, g.as, aw, fin && hw)}${row(g.h, g.hs, hw, fin && aw)}</div>`;
+      const row = (t, s, win, lose) => `<div class="${win ? "w" : lose ? "l" : ""}"><span>${tlabel(y, t)}</span><b>${fin || on ? pts(s) : "–"}</b></div>`;
+      return `<div class="m-sc" role="link" tabindex="0" data-mgo="scores"><small><span>Week ${w.week}</span><i class="${on ? "lv" : ""}">${state}</i></small>${row(g.a, g.as, aw, fin && hw)}${row(g.h, g.hs, hw, fin && aw)}</div>`;
     }).join("");
   }
   function homeTop() {
@@ -71,9 +72,9 @@
     try {
       const weeks = D.seasons[CUR].weeks, fin = weeks.filter(w => w.games.length && w.games.every(g => g.final));
       const last = fin[fin.length - 1];
-      const live = weeks.find(w => w.games.some(g => !g.final && (g.as || g.hs)) && (!last || w.week > last.week));
-      const cards = (live ? scoreCards(CUR, live, "In progress") : "") + (last ? scoreCards(CUR, last, "Final") : "");
-      if (cards) strip = `<div class="m-strip-h"><b>Scores</b><span>${live ? `Week ${live.week} in progress` : `Week ${last.week} final`}</span><a href="#scores">Every week ›</a></div><div class="m-strip">${cards}</div>`;
+      const open = weeks.find(w => w.games.some(g => !g.final) && (!last || w.week > last.week)), live = open && open.games.some(g => g.final || g.as || g.hs) ? open : null, next = open && !live ? open : null;
+      const cards = (live ? scoreCards(CUR, live) : "") + (last ? scoreCards(CUR, last) : "") + (next ? scoreCards(CUR, next) : "");
+      if (cards) strip = `<div class="m-strip-h"><b>Scores</b><span>${live ? `Week ${live.week} · live` : `Week ${last.week} final${next ? ` · week ${next.week} up next` : ""}`}</span><a href="#scores">Every week ›</a></div><div class="m-strip">${cards}</div>`;
     } catch (err) {}
     const off = window.offSeason && offSeason(); if (off) strip = "";
     const Q = off ? [["finder", "Trade Finder"], ["compare", "Trade Compare"], ["rookies", "Rookie Board"], ["lab", "Pick Values"], ["picks", "Draft Picks"], ["rankings", "Rankings"], ["managers", "Managers"], ["records", "Record Book"]] : QUICK;

@@ -1,0 +1,27 @@
+name: Live scores
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * 1,9-12 *"   # one run at a time; the next waits its turn
+  push:
+    branches: [main]
+    paths: [".github/**", "data/seasons.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "sf-football-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .github/live.py

@@ -88,14 +88,14 @@ function vHome() {
     ${!s.complete && left > 0 ? `<div class="hx-clock"><b>${left}</b><span>regular-season ${left === 1 ? "week" : "weeks"} to go · ${tname(CUR, leader.team)} leads at ${rec(leader.w, leader.l, leader.t)}</span></div>` : ""}
     <dl class="hx-facts"><div><dt>Rostered players</dt><dd>${rostered}</dd></div><div><dt>Trades in ${CUR}</dt><dd>${trNow}</dd></div><div><dt>Trades since 2015</dt><dd>${D.trades.length}</dd></div></dl>
     <div class="hx-links"><a href="https://www.fleaflicker.com/nfl/leagues/${L.leagueId}" target="_blank" rel="noopener">Fleaflicker league ↗</a></div></section></div>`;
-  const wk = lw ? gamesHtml(CUR, lw) : "";
+  const hwk = D.seasons[CUR].weeks.filter(w => w.games.some(g => g.final || gameOn(g))).pop(), hw = hwk ? hwk.week : null, hOn = !!hwk && hwk.games.some(g => !g.final), wk = hw ? gamesHtml(CUR, hw) : "";
   const top = s.teams.slice().sort((a, b) => b.vaPct - a.vaPct).slice(0, 5);
   const power = `<div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Team</th><th>Record</th><th>Versus all</th><th>Pct</th><th>Luck</th></tr></thead><tbody>${top.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${tlabel(CUR, r.team)}</td><td><b>${rec(r.w, r.l, r.t)}</b></td><td>${rec(r.vaW, r.vaL, r.vaT)}</td><td class="pct">${f3(r.vaPct)}</td><td class="${sgnCls(r.luck)}">${sgn(r.luck)}</td></tr>`).join("")}</tbody></table></div><p class="foot pad"><a class="mlink" href="#power">All ${s.teams.length} teams →</a></p>`;
   const pages = NAVG.slice(1).flatMap(g => g[2]).map(([k, l]) => `<a href="#${k}"><b>${esc(l)}</b><span>${esc(PAGE_BLURB[k] || "")}</span></a>`).join("");
   const lg = A.legacy.slice(0, 5).map((r, i) => `<tr><td>${i + 1}</td><td class="l">${olabel(r.id)}</td><td class="pct">${r.legacy}</td><td>${r.titles || "—"}</td><td>${r.playoffs || "—"}</td><td>${rec(r.w, r.l, r.t)}</td></tr>`).join("");
   const tr = D.trades.slice(0, 3).map(tradeHtml).join("");
   return hero + `<div class="stack" style="margin-top:12px">
-    ${lw ? fold(`Week ${lw} results`, wk, `<a href="#scores">Every week ›</a>`, "hmWeek") : ""}
+    ${hw ? fold(hOn ? `Week ${hw} results so far` : `Week ${hw} results`, wk, `<a href="#scores">Every week ›</a>`, "hmWeek") : ""}
     ${fold(`${CUR} standings`, standingsMini(CUR), `<a href="#season">Season Dashboard ›</a>`)}
     ${fold(`Power rankings · the top five`, power, "by versus-all record: every team against the whole league, every week")}
     ${fold("Latest trades", tr || `<p class="empty">No trades yet this season.</p>`, `<a href="#trades">Trade Log ›</a>`)}
@@ -107,10 +107,11 @@ function standingsMini(y) {
   const rows = s.teams.map((r, i) => `<tr${i < 6 ? ' class="sd-po"' : ""}><td>${r.place}</td><td class="l">${tlabel(y, r.team)}</td><td><b>${rec(r.w, r.l, r.t)}</b></td><td>${f3(r.pct)}</td><td>${pts(r.pf)}</td><td>${pts(r.pa)}</td>${s.weekly ? `<td>${f1(r.xW)}</td><td class="${sgnCls(r.luck)}">${sgn(r.luck)}</td>` : ""}</tr>`).join("");
   return `<div class="scroll"><table class="fb-t"><thead><tr><th>#</th><th class="l">Team</th><th>Record</th><th>Pct</th><th>PF</th><th>PA</th>${s.weekly ? "<th>Expected W</th><th>Luck</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div><p class="foot pad">${inProg ? "Shaded rows hold the six playoff spots today. " : "Shaded rows are the top six in the regular season. "}Regular season only.</p>`;
 }
+const gameOn = g => !g.final && !!(g.hs || g.as), leftNote = (g, k) => !g.final && g[k + "p"] ? `<em>${gameOn(g) ? `${g[k + "l"]} left to play · ` : ""}projected ${pts(Math.round(g[k + "p"]))}</em>` : "";
 function gamesHtml(y, wk) {
   const w = D.seasons[y].weeks.find(w => w.week === wk); if (!w) return `<p class="empty">No games.</p>`;
   const KIND = {final: "Championship", third: "Third place", playoff: "Playoffs", consolation: "Consolation"};
-  return `<div class="fb-games">${w.games.map(g => { const hw = g.hr === "WIN", aw = g.ar === "WIN"; return `<div class="fb-game">${g.kind !== "reg" ? `<small>${g.round && g.kind === "playoff" ? esc(g.round) : KIND[g.kind]}</small>` : ""}<div class="${aw ? "w" : ""}"><span>${tlabel(y, g.a)}</span><b>${g.final ? pts(g.as) : "—"}</b></div><div class="${hw ? "w" : ""}"><span>${tlabel(y, g.h)}</span><b>${g.final ? pts(g.hs) : "—"}</b></div></div>`; }).join("")}</div>`;
+  return `<div class="fb-games">${w.games.map(g => { const hw = g.hr === "WIN", aw = g.ar === "WIN", on = !g.final && gameOn(g), sc = v => g.final || on ? pts(v) : "—"; return `<div class="fb-game${on ? " on" : ""}">${g.kind !== "reg" || !g.final ? `<small>${[g.kind !== "reg" ? (g.round && g.kind === "playoff" ? esc(g.round) : KIND[g.kind]) : "", on ? `<i class="lv">Live</i>` : g.final ? "" : "Up next"].filter(Boolean).join(" · ")}</small>` : ""}<div class="${aw ? "w" : ""}"><span>${tlabel(y, g.a)}</span><b>${sc(g.as)}</b>${leftNote(g, "a")}</div><div class="${hw ? "w" : ""}"><span>${tlabel(y, g.h)}</span><b>${sc(g.hs)}</b>${leftNote(g, "h")}</div></div>`; }).join("")}</div>`;
 }
 
 // ---------- Teams ----------
@@ -330,8 +331,8 @@ function seasonCareer() {
   return `<p class="sd-note"><b>Career, ${Math.min(...weeklySeasons())} to ${CUR}.</b> Regular-season games, Yahoo and Fleaflicker, every weekly score on file.</p><section class="panel">${sortable("sdcareer", cols, rows, [8, -1])}<p class="foot pad">Tap a column to sort. Luck is real wins minus the wins a manager's scoring earned; over a career it should drift toward zero.</p></section>`;
 }
 function vScores() {
-  const y = UI.season && UI.season !== "career" ? +UI.season : CUR; const ws = D.seasons[y].weeks.filter(w => w.games.some(g => g.final) );
-  const wk = UI.week && ws.some(w => w.week == UI.week) ? +UI.week : (ws.length ? ws[ws.length - 1].week : null);
+  const y = UI.season && UI.season !== "career" ? +UI.season : CUR; const ws = D.seasons[y].weeks.filter(w => w.games.length), started = ws.filter(w => w.games.some(g => g.final || gameOn(g)));
+  const wk = UI.week && ws.some(w => w.week == UI.week) ? +UI.week : (started.length ? started[started.length - 1].week : null);
   return subnav("scores") + head("Scoreboard", "Every game on file, by season and week.", `<div style="display:flex;gap:10px">${picker("scYear", "Season", y, allSeasons())}${ws.length ? picker("scWeek", "Week", wk, ws.map(w => [w.week, "Week " + w.week])) : ""}</div>`) +
     `<section class="panel"><h2 class="panel-h">${y} · week ${wk}</h2>${wk ? gamesHtml(y, wk) : `<p class="empty">No games on file.</p>`}${seasonA(y).weekly ? "" : `<p class="foot pad">Only the playoff weeks are on file for the Yahoo years.</p>`}</section>`;
 }
