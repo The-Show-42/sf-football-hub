@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 API = os.environ.get("FLEA_API", "https://www.fleaflicker.com/api/")
 LEAGUE = 168980
-FAST, SLOW = int(os.environ.get("FAST", 180)), int(os.environ.get("SLOW", 600))
+FAST, SLOW = int(os.environ.get("FAST", 60)), int(os.environ.get("SLOW", 600))
 MAX_RUN = int(os.environ.get("MAX_RUN", 5 * 3600 + 1200))
 LAST_WEEK = 17
 ET = ZoneInfo("America/New_York")
@@ -99,7 +99,7 @@ def main():
     live = load_live()
     known = {w["week"]: w["games"] for w in live.get("weeks", [])} if live.get("season") == season else {}
     known = {w: g for w, g in known.items() if not done(base.get(w))}
-    start, moved, fails = time.time(), 0.0, 0
+    start, fails = time.time(), 0
     while True:
         week = 1
         while week <= LAST_WEEK and done(known.get(week) or base.get(week)):
@@ -113,7 +113,6 @@ def main():
                 known[week] = games
                 publish({"at": now().isoformat(timespec="seconds"), "season": season,
                          "weeks": [{"week": w, "games": g} for w, g in sorted(known.items())]})
-                moved = time.time()
                 print(now().isoformat(timespec="seconds"), "week", week, "saved", flush=True)
                 if done(games):
                     continue
@@ -124,7 +123,7 @@ def main():
                 sys.exit(1)
         if not in_window(now()) or time.time() - start > MAX_RUN:
             return
-        time.sleep(FAST if time.time() - moved < 2400 and not fails else SLOW)
+        time.sleep(SLOW if fails else FAST)   # every minute; back off if Fleaflicker refuses
 
 
 if __name__ == "__main__":
