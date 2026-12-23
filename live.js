@@ -3,11 +3,17 @@
    saved season data and refreshes Home and Scores in place, without a reload. */
 "use strict";
 (() => {
-  const SRC = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "data/live.json" : "https://raw.githubusercontent.com/The-Show-42/sf-football-hub/live/live.json";
-  let seen = "", busy = false;
+  const SRC = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "data/live.json" : "https://raw.githubusercontent.com/The-Show-42/sf-football-hub/live/live.json", SLOT = 30000;
+  let seen = "", busy = false, quiet = 0, last = 0;
+  // Each half minute of a game window has its own file name, so nothing in between can hand back an old copy.
+  async function load() {
+    if (Date.now() > quiet) { try { const r = await fetch(SRC.replace("live.json", `t/${Math.floor(Date.now() / SLOT)}.json`)); if (r.ok) return r; quiet = Date.now() + 4 * 60000; } catch (err) {} }
+    return fetch(SRC + "?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
+  }
   const ready = () => typeof D === "object" && D.seasons && D.version && D.advanced;
   function lay(doc) {
     const S = D.seasons[doc.season]; if (!S || +doc.season !== +CUR || S.complete || !Array.isArray(doc.weeks)) return false;
+    if (last && Date.parse(doc.at) < last) return false; last = Date.parse(doc.at) || last;
     let hit = false; const newer = !D.version.built || Date.parse(doc.at) > Date.parse(D.version.built);
     doc.weeks.forEach(w => {
       const i = S.weeks.findIndex(x => x.week === w.week), old = i < 0 ? null : S.weeks[i];
@@ -28,13 +34,13 @@
   async function check() {
     if (busy || !ready() || document.visibilityState !== "visible") return; busy = true;
     try {
-      const r = await fetch(SRC + "?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
+      const r = await load();
       if (r.ok) { const t = await r.text(); if (t !== seen) { seen = t; if (lay(JSON.parse(t))) repaint(); } }
     } catch (err) {}
     busy = false;
   }
   const first = setInterval(() => { if (ready()) { clearInterval(first); check(); } }, 200);
-  setInterval(check, 60000);
+  setInterval(check, SLOT);
   document.addEventListener("visibilitychange", check);
   window.addEventListener("pageshow", check);
 })();

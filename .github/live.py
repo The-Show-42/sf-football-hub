@@ -19,6 +19,7 @@ LEAGUE = 168980
 FAST, SLOW = int(os.environ.get("FAST", 60)), int(os.environ.get("SLOW", 600))
 MAX_RUN = int(os.environ.get("MAX_RUN", 5 * 3600 + 1200))
 LAST_WEEK = 17
+SLOT, SLOTS = 30, 960   # half-minute names, eight hours ahead
 ET = ZoneInfo("America/New_York")
 
 
@@ -82,9 +83,16 @@ def load_live():
 
 
 def publish(doc):
-    """One commit, replaced each time, so the branch never grows."""
+    """One commit, replaced each time, so the branch never grows.
+
+    GitHub keeps handing out a file for five minutes after it changes, so the same
+    scores are also filed under a name for each coming half minute (t/<n>.json).
+    The app asks for the current half minute and always gets a fresh copy.
+    """
     blob = git("hash-object", "-w", "--stdin", input=json.dumps(doc, separators=(",", ":")))
-    tree = git("mktree", input=f"100644 blob {blob}\tlive.json\n")
+    n = int(time.time()) // SLOT
+    slots = git("mktree", input="".join(f"100644 blob {blob}\t{i}.json\n" for i in range(n - 10, n + SLOTS)))
+    tree = git("mktree", input=f"100644 blob {blob}\tlive.json\n040000 tree {slots}\tt\n")
     git("push", "-q", "-f", "origin", git("commit-tree", tree, "-m", "Live scores") + ":refs/heads/live")
 
 
@@ -99,7 +107,7 @@ def main():
     live = load_live()
     known = {w["week"]: w["games"] for w in live.get("weeks", [])} if live.get("season") == season else {}
     known = {w: g for w, g in known.items() if not done(base.get(w))}
-    start, fails = time.time(), 0
+    start, fails, first = time.time(), 0, in_window(now())
     while True:
         week = 1
         while week <= LAST_WEEK and done(known.get(week) or base.get(week)):
@@ -109,7 +117,8 @@ def main():
             return
         try:
             games, fails = fetch(season, week), 0
-            if games and games != known.get(week):
+            if games and (first or games != known.get(week)):
+                first = False
                 known[week] = games
                 publish({"at": now().isoformat(timespec="seconds"), "season": season,
                          "weeks": [{"week": w, "games": g} for w, g in sorted(known.items())]})
