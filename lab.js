@@ -4,7 +4,7 @@
 let LAB = null, LABS = {}, LABP = {};
 fetch("data/draftlab.json?d=" + new Date().toISOString().slice(0, 10)).then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return; LAB = d; d.slots.forEach(s => LABS[s.o] = s); d.picks.forEach(p => (LABP[p.o] = LABP[p.o] || []).push(p));
-  if (typeof D !== "undefined" && D.league && ["lab", "compare", "draft-history", "picks"].includes(ROUTE)) route(true);
+  if (typeof D !== "undefined" && D.league && ["lab", "compare", "draft-history", "picks", "yearbook"].includes(ROUTE)) route(true);
 }).catch(() => {});
 NAVG.find(g => g[0] === "draft")[2].splice(1, 0, ["lab", "Pick Value Lab"]);
 PAGE_BLURB.lab = "What every S&F draft spot has really returned, and who was taken there";

@@ -26,7 +26,7 @@
     return hit;
   }
   function repaint() {
-    if (!["home", "scores", "season"].includes(ROUTE)) return;   // other pages pick it up when opened
+    if (!["home", "scores", "season", "gameday", "playoffs"].includes(ROUTE)) return;   // other pages pick it up when opened
     const a = document.activeElement; if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && document.getElementById("view").contains(a)) return;
     const v = document.getElementById("view"), y = v.scrollTop, wy = window.scrollY, st = document.querySelector(".m-strip"), x = st ? st.scrollLeft : 0;
     route(true); v.scrollTop = y; window.scrollTo(0, wy); const n = document.querySelector(".m-strip"); if (n) n.scrollLeft = x;

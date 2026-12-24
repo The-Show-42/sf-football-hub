@@ -50,6 +50,8 @@
     finder: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     season: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
     impact: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+    gameday: '<path d="M3 12c3-6 6-8 9-8s6 2 9 8c-3 6-6 8-9 8s-6-2-9-8zM8 12h8M10 10v4M12 10v4M14 10v4"/>',
+    playoffs: '<path d="M4 5h5v6h5M4 17h5v-6M14 11h6"/>',
     trades: '<path d="M5 7h14M5 12h14M5 17h9"/>',
     rookies: '<path d="M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6-5.400-3-5.400 3 1.200-6L3.300 9.300l6.100-.700z"/>',
     compare: '<path d="M12 4v16M5 20h14M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z"/>',
@@ -58,13 +60,13 @@
     managers: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6 8-6s7 1.500 8 6"/>',
     records: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.500 4.500 3.500 5M17 6h3c0 3-1.500 4.500-3.500 5M12 14v4M8 21h8"/>'
   };
-  const QUICK = [["rankings", "Rankings"], ["finder", "Trade Finder"], ["season", "Standings"], ["impact", "League Impact"], ["trades", "Trade Log"], ["rookies", "Rookie Board"], ["managers", "Managers"], ["records", "Record Book"]];
+  const QUICK = [["rankings", "Rankings"], ["finder", "Trade Finder"], ["gameday", "Game Day"], ["playoffs", "Playoffs"], ["trades", "Trade Log"], ["rookies", "Rookie Board"], ["managers", "Managers"], ["records", "Record Book"]];
   function scoreCards(y, w) {
     return w.games.map(g => {
       const on = !g.final && !!(g.as || g.hs), state = g.final ? "Final" : on ? "Live" : "Up next";
       const aw = g.ar === "WIN", hw = g.hr === "WIN", fin = g.final;
       const row = (t, s, win, lose) => `<div class="${win ? "w" : lose ? "l" : ""}"><span>${tlabel(y, t)}</span><b>${fin || on ? pts(s) : "–"}</b></div>`;
-      return `<div class="m-sc" role="link" tabindex="0" data-mgo="scores"><small><span>Week ${w.week}</span><i class="${on ? "lv" : ""}">${state}</i></small>${row(g.a, g.as, aw, fin && hw)}${row(g.h, g.hs, hw, fin && aw)}</div>`;
+      return `<div class="m-sc" role="link" tabindex="0" ${w.week === (thisWeek() || {}).week ? `data-gd="${g.h}"` : `data-mgo="scores"`}><small><span>Week ${w.week}</span><i class="${on ? "lv" : ""}">${state}</i></small>${row(g.a, g.as, aw, fin && hw)}${row(g.h, g.hs, hw, fin && aw)}</div>`;
     }).join("");
   }
   function homeTop() {

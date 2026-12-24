@@ -53,7 +53,8 @@ def parse(board):
                else "consolation" if g.get("isConsolation") else "playoff" if g.get("isPlayoffs") else "reg"}
         if not row["final"]:
             row.update(hp=num(hs.get("projected")), ap=num(as_.get("projected")),
-                       hl=int(hs.get("yetToPlay") or 0), al=int(as_.get("yetToPlay") or 0))
+                       hl=int(hs.get("yetToPlay") or 0), al=int(as_.get("yetToPlay") or 0),
+                       hd=int(hs.get("alreadyPlayed") or 0), ad=int(as_.get("alreadyPlayed") or 0))
         out.append(row)
     return out
 
