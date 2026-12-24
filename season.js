@@ -29,7 +29,7 @@ function chance(y, wk, g) {   // chance the home team wins
 }
 const neutral = (y, a, b, wk) => phi(SLOPE * (form(y, a, wk) - form(y, b, wk)) / SPREAD);
 const pc = p => p >= .995 && p < 1 ? ">99%" : p <= .005 && p > 0 ? "<1%" : Math.round(100 * p) + "%";
-const HOWODDS = () => `<p class="foot pad"><b>Win chances</b> compare what each team usually scores this season, then follow the live score and how much of each lineup is still to play. Tested on 851 past S&amp;F games: the favorite won 65% of the time, and teams given about a 75% chance won 72%.</p>`;
+const HOWODDS = () => `<p class="foot pad"><b>Win chances</b> compare what each team usually scores this season, then follow the live score and how much of each lineup is still to play. Tested on 851 past S&amp;F games: the favorite won 65% of the time, and teams given about a 75% chance won 72%. They don't use Fleaflicker's projection, so the two can disagree.</p>`;
 const bar = (a, b, pa) => `<div class="gd-bar" role="img" aria-label="Win chance ${pc(pa)} to ${pc(1 - pa)}"><i style="width:${(100 * pa).toFixed(1)}%;background:${col(a)}"></i><i style="width:${(100 - 100 * pa).toFixed(1)}%;background:${col(b)}"></i></div>`;
 
 // ---------- Game Day ----------
