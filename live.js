@@ -39,7 +39,20 @@
     } catch (err) {}
     busy = false;
   }
-  const first = setInterval(() => { if (ready()) { clearInterval(first); check(); } }, 200);
+  // lineups for the Game Day page: same half-minute names, read only while that page is open
+  let boxSeen = "", boxBusy = false, boxQuiet = 0;
+  async function lineups() {
+    if (ROUTE !== "gameday" || boxBusy || !ready() || document.visibilityState !== "visible") return; boxBusy = true;
+    try {
+      const base = SRC.replace("live.json", ""); let r = null;
+      if (Date.now() > boxQuiet) { r = await fetch(`${base}b/${Math.floor(Date.now() / SLOT)}.json`).catch(() => null); if (!r || !r.ok) { r = null; boxQuiet = Date.now() + 4 * 60000; } }
+      if (!r) r = await fetch(base + "box.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
+      if (r.ok) { const t = await r.text(); if (t !== boxSeen) { const d = JSON.parse(t); if (!window.BOX || Date.parse(d.at) >= Date.parse(BOX.at)) { boxSeen = t; window.BOX = d; if (ROUTE === "gameday") repaint(); } } }
+    } catch (err) {}
+    boxBusy = false;
+  }
+  window.gdLoad = lineups; setInterval(lineups, SLOT); window.addEventListener("hashchange", () => setTimeout(lineups, 0)); document.addEventListener("visibilitychange", lineups);
+  const first = setInterval(() => { if (ready()) { clearInterval(first); check(); lineups(); } }, 200);
   setInterval(check, SLOT);
   document.addEventListener("visibilitychange", check);
   window.addEventListener("pageshow", check);

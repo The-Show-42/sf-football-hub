@@ -146,3 +146,12 @@ tr.me-row>td{background:var(--sel-tint)}.me-row .fb-nm{font-weight:800}
 @media(max-width:640px){.pr-t .fb-mini,.mk .fb-mini{display:block}.mk td,.mk th{padding-left:6px;padding-right:6px}.mk .fb-nm{display:none}}
 .pr-b td.l{white-space:normal}.pop .od{padding:4px 0}
 @media(max-width:640px){.mk th:nth-child(4),.mk td:nth-child(4){display:none}.mk td.l{white-space:normal}.mk td:last-child{width:1%;padding-right:12px}.mk td:nth-child(2){max-width:104px}}
+/* Game Day lineups */
+.lu-h{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 14px 8px;border-bottom:1px solid var(--line)}.lu-h div:last-child{text-align:right}.lu-h small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.lu-r{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);align-items:stretch;border-bottom:1px solid var(--line)}.lu-r>span{display:grid;place-items:center;text-align:center;font:700 12px/1.1 var(--font-display);color:var(--muted);background:var(--surface-2);text-transform:uppercase}
+.lu-c{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;min-width:0}.lu-c>div{min-width:0}.lu-c:last-child{flex-direction:row-reverse;text-align:right}
+.lu-c b{display:block;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.lu-c small{display:block;font-size:12px;line-height:1.35;color:var(--muted)}.lu-c strong{font-size:19px;font-family:var(--font-display);font-variant-numeric:tabular-nums}.lu-c strong.pj{font-weight:400;color:var(--muted)}
+.lu-c.s1{background:color-mix(in srgb,#c62828 7%,transparent)}.lu-c.none b{color:#c62828}[data-theme=dark] .lu-c.none b{color:#ff7a70}.lu-c .lu-s{color:var(--ink)}.lu-i{font-style:normal;font-weight:700;color:#b26a00}[data-theme=dark] .lu-i{color:#ffb74d}
+.lu.dim{opacity:.8}.lu-t{margin:16px 0 6px;font-family:var(--font-display);text-transform:uppercase;font-size:16px}
+@media(max-width:640px){.lu-r{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}.lu-r>span{font-size:10px}.lu-c{padding:8px;gap:4px}.lu-c b{font-size:13px}.lu-c small{font-size:11px}.lu-c strong{font-size:16px}}
+@media(max-width:640px){.gd .facts dd{font-size:17px;white-space:nowrap}.gd .facts dt{font-size:10px}}
