@@ -137,3 +137,12 @@ tr.me-row>td{background:var(--sel-tint)}.me-row .fb-nm{font-weight:800}
 @media(max-width:640px){.yb{flex-wrap:wrap}.yb-y{flex:1}.yb>div{order:3;flex-basis:100%}.yb img{width:84px;height:84px}}
 .yb-d{columns:2;padding:12px 14px 12px 38px;margin:0}.yb-d li{padding:4px 0;break-inside:avoid}@media(max-width:640px){.yb-d{columns:1}}
 @media(max-width:640px){.gd-t>b{font-size:clamp(14px,4.1vw,18px);overflow-wrap:normal}}
+.pr-sw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px;background:var(--surface)}.pr-sw button{border:0;background:none;color:var(--ink);font:700 15px var(--font-display);text-transform:uppercase;letter-spacing:.04em;padding:10px 22px;cursor:pointer}.pr-sw [aria-pressed]{background:var(--gold);color:#fff}
+.pr-spot h2{margin:6px 0 2px;font-family:var(--font-display);font-size:clamp(28px,6vw,42px);line-height:1;text-transform:uppercase}.pr-spot p{margin:4px 0 10px;color:#d5dbe3;max-width:70ch}
+.pr-g{display:inline-flex;align-items:center;justify-content:center;width:38px;height:28px;border-radius:7px;background:color-mix(in srgb,var(--gold) calc((var(--g) - 40)*1.6%),var(--surface-2));border:1px solid var(--line)}
+.pr-g b{color:var(--ink)}.mk-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
+.mk-c{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.mk-l{display:grid;gap:6px;max-height:60vh;overflow:auto}.mk-l button{display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}.mk-l span{grid-row:2;font-size:13px;color:var(--muted)}.mk-l i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;align-self:center}.mk-l [aria-pressed]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+@media(max-width:640px){.pr-t .fb-mini,.mk .fb-mini{display:block}.mk td,.mk th{padding-left:6px;padding-right:6px}.mk .fb-nm{display:none}}
+.pr-b td.l{white-space:normal}.pop .od{padding:4px 0}
+@media(max-width:640px){.mk th:nth-child(4),.mk td:nth-child(4){display:none}.mk td.l{white-space:normal}.mk td:last-child{width:1%;padding-right:12px}.mk td:nth-child(2){max-width:104px}}

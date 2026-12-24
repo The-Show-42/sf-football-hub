@@ -50,6 +50,8 @@
     finder: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
     season: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
     impact: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+    prospects: '<path d="M12 4L2 9l10 5 10-5zM6 11.500V16c3 2.500 9 2.500 12 0v-4.500M22 9v6"/>',
+    mock: '<path d="M5 4h14v17H5zM9 4V2.500h6V4M8.500 13l2.500 2.500 4.500-5"/>',
     gameday: '<path d="M3 12c3-6 6-8 9-8s6 2 9 8c-3 6-6 8-9 8s-6-2-9-8zM8 12h8M10 10v4M12 10v4M14 10v4"/>',
     playoffs: '<path d="M4 5h5v6h5M4 17h5v-6M14 11h6"/>',
     trades: '<path d="M5 7h14M5 12h14M5 17h9"/>',
@@ -79,7 +81,7 @@
       if (cards) strip = `<div class="m-strip-h"><b>Scores</b><span>${live ? `Week ${live.week} · live` : `Week ${last.week} final${next ? ` · week ${next.week} up next` : ""}`}</span><a href="#scores">Every week ›</a></div><div class="m-strip">${cards}</div>`;
     } catch (err) {}
     const off = window.offSeason && offSeason(); if (off) strip = "";
-    const Q = off ? [["finder", "Trade Finder"], ["compare", "Trade Compare"], ["rookies", "Rookie Board"], ["lab", "Pick Values"], ["picks", "Draft Picks"], ["rankings", "Rankings"], ["managers", "Managers"], ["records", "Record Book"]] : QUICK;
+    const Q = off ? [["finder", "Trade Finder"], ["compare", "Trade Compare"], ["rookies", "Rookie Board"], ["prospects", "College Prospects"], ["mock", "Mock Draft"], ["lab", "Pick Values"], ["picks", "Draft Picks"], ["rankings", "Rankings"]] : QUICK;
     const quick = `<nav class="m-quick" aria-label="Shortcuts">${Q.map(([k, l]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${l}</a>`).join("")}</nav>`;
     return `<div class="m-only m-top">${installCard()}${strip}${quick}</div>`;
   }
