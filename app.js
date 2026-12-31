@@ -360,7 +360,7 @@ function vManagers() {
 function vFormer() {
   const rows = Object.values(P).filter(p => !p.active).map(p => ({...A.careers[p.id], p}));
   const cols = [["Manager", r => r.p.name.toLowerCase(), r => r.p.orphan ? `<span class="fb-nm">${esc(r.p.name)}</span> <span class="fb-mini">no manager on file</span>` : `<a class="mlink" href="#manager-${r.p.slug}">${esc(r.p.name)}</a>`, 1], ["Years", r => r.p.last, r => r.p.first === r.p.last ? r.p.first : `${r.p.first}–${r.p.last}`], ["Seasons", "seasons", r => r.seasons], ["Record", r => r.pct, r => `<b>${rec(r.w, r.l, r.t)}</b>`], ["Pct", "pct", r => f3(r.pct)], ["Playoff trips", r => r.playoffs.length, r => r.playoffs.length || "—"], ["Playoff record", r => r.pw - r.pl, r => r.pw + r.pl ? prec(r) : "—"], ["Titles", r => r.titles.length, r => r.titles.length ? `<span class="pill gold">${yrs(r.titles)}</span>` : "—"], ["Legacy pts", "legacy", r => r.legacy]];
-  return subnav("former") + head("Former Managers", "Everyone on file who has run a team and since moved on.") + `<section class="panel">${sortable("former", cols, rows, [1, -1])}<p class="foot pad">Three 2018 teams have no manager on file at Fleaflicker and are listed under their team names.</p></section>`;
+  return subnav("former") + head("Former Managers", "Everyone on file who has run a team and since moved on.") + `<section class="panel">${sortable("former", cols, rows, [1, -1])}</section>`;
 }
 function vManager(slug) {
   const p = Object.values(P).find(p => p.slug === slug); if (!p) return vManagers();

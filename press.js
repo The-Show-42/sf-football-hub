@@ -1,7 +1,7 @@
 /* S&F Football hub: The S&F Gazette, The Hot Take Desk, NFL Twins, Trade Market Check and the news bell.
    Every issue and every take is worked out from league results. press.json holds pieces written by hand for a given week. */
 "use strict";
-let PRESS = null; fetch("press.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { PRESS = d; if (typeof ROUTE !== "undefined" && ["gazette", "desk", "home"].includes(ROUTE) && typeof D !== "undefined" && D.seasons && A.careers) route(true); const t = setInterval(() => { if (typeof D !== "undefined" && D.seasons && A.careers) { clearInterval(t); bellDraw(); } }, 400); });
+let PRESS = null; fetch("press.json?v=2").then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { PRESS = d; if (typeof ROUTE !== "undefined" && ["gazette", "desk", "home"].includes(ROUTE) && typeof D !== "undefined" && D.seasons && A.careers) route(true); const t = setInterval(() => { if (typeof D !== "undefined" && D.seasons && A.careers) { clearInterval(t); bellDraw(); } }, 400); });
 NAVG.find(g => g[0] === "season")[2].push(["gazette", "The Gazette"], ["desk", "Hot Take Desk"]);
 NAVG.find(g => g[0] === "trade")[2].push(["market", "Market Check"]);
 NAVG.find(g => g[0] === "mgrs")[2].splice(2, 0, ["twins", "NFL Twins"]);
@@ -106,7 +106,7 @@ const TWINS = [
   ["Jeff", "Detroit Lions", "#0076b6", "The long climb", [167, 234, 2, 5, 2, 5, 0, 0], "Years at the bottom, then a real contender. Jeff went from 6 wins to 10 to the top seed in 2026. Detroit went from 3 wins to 9 to 12 to 15. Jeff's first playoff run went 2-1. So did Detroit's in 2023."],
   ["Jake", "Miami Dolphins", "#008e97", "Still waiting on one", [182, 221, 0, 4, 0, 4, 0, 0], "Neither has won a playoff game: Jake is 0-2, Miami 0-4 since 2002. Each has a one-win season on the books, Jake in 2022 and Miami in 2007. The talent shows up every other year."],
   ["Billy", "Las Vegas Raiders", "#3b4148", "Never boring", [147, 256, 0, 3, 2, 3, 0, 0], "Always dealing, always rebuilding. Nobody in the league trades more often than Billy. The Raiders have shipped out Khalil Mack, Amari Cooper and Davante Adams since 2018. The playoffs are a rare trip for both."],
-  ["Herman", "Cleveland Browns", "#6b2d00", "There's always next year", [142, 260, 1, 3, 1, 3, 0, 0], "Herman hasn't made the playoffs in seven tries, and 2026 was a 1-13 season. The Browns went 1-15 in 2016 and followed it with 0-16. He's also been the unluckiest manager in the league, which is about as Cleveland as it gets."]];
+  ["Herman", "Cleveland Browns", "#6b2d00", "There's always next year", [142, 260, 1, 3, 1, 3, 0, 0], "Two playoff trips, two quick exits, and nothing since 2012. Herman went 1-13 in 2026. The Browns went 1-15 in 2016 and followed it with 0-16. He's also been the unluckiest manager in the league, which is about as Cleveland as it gets."]];
 // a bye team counts as a playoff trip before its first game
 const trips = id => { const c = A.careers[id], t = !seasonA(CUR).complete && seasonOf(id, CUR); return c.playoffs.length + (t && !t.playoff && t.place <= 6 && kindOf(D.seasons[CUR].weeks[D.seasons[CUR].weeks.length - 1]) !== "reg" ? 1 : 0); };
 function vTwins() {
