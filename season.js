@@ -1,6 +1,7 @@
 /* S&F Football hub: Game Day, Playoff Picture, Yearbooks and the Weekly Recap.
    Loaded after the other pages and shares their helpers. */
 "use strict";
+const KIND = {reg: "", playoff: "playoffs", final: "championship", third: "third place", consolation: "consolation"};
 NAVG.find(g => g[0] === "season")[2].splice(1, 0, ["gameday", "Game Day"], ["playoffs", "Playoff Picture"], ["recap", "Weekly Recap"]);
 NAVG.find(g => g[0] === "hist")[2].splice(2, 0, ["yearbook", "Yearbooks"]);
 Object.assign(PAGE_BLURB, {gameday: "Every matchup this week with live scores and win chances", playoffs: "The bracket and each team's shot at the title", recap: "What happened each week, written up", yearbook: "One page for every S&F season since 2009"});

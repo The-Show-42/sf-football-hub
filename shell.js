@@ -19,20 +19,26 @@
   // ---------- phone app bar ----------
   const ROOTS = ["", "home", "scores", "rookies", "rankings", "rosters"];
   const here = () => location.hash.slice(1) || "home";
-  let depth = 0;
+  // every page visit gets a number in the browser's history, so Back knows if there's a page to return to, even after a refresh
+  let at = (history.state && history.state.i) || 0; const spots = {};
+  const spot = () => [window.scrollY, ($id("view") || {}).scrollTop || 0];
+  history.replaceState({i: at}, "");
+  document.addEventListener("scroll", () => { spots[at] = spot(); }, {passive: true, capture: true});
   function syncBar() {
-    const b = $id("mBack"); if (b) b.hidden = ROOTS.includes(here()) || !(depth > 0 || standalone());
+    const b = $id("mBack"); if (b) b.hidden = phone() ? ROOTS.includes(here()) || !(at > 0 || standalone()) : !(at > 0 || (standalone() && here() !== "home"));
     const m = document.querySelector(".mast"); if (m) document.documentElement.style.setProperty("--mh", m.offsetHeight + "px");
   }
   window.addEventListener("hashchange", () => {
-    depth++; document.body.classList.remove("m-search");
+    const seen = history.state && history.state.i != null;       // a page we've been to: put it back where it was
+    if (seen) { at = history.state.i; const p = spots[at]; if (p) setTimeout(() => { window.scrollTo(0, p[0]); const v = $id("view"); if (v) v.scrollTop = p[1]; }, 0); } else { at++; history.replaceState({i: at}, ""); }
+    document.body.classList.remove("m-search");
     document.body.classList.add("m-nav"); setTimeout(() => document.body.classList.remove("m-nav"), 260);
     syncBar();
   });
   window.addEventListener("resize", syncBar);
   document.addEventListener("click", e => {
     const t = e.target;
-    if (t.closest("#mBack")) { if (depth > 0) { depth -= 2; history.back(); } else location.hash = "home"; return; }
+    if (t.closest("#mBack")) { if (at > 0) history.back(); else location.hash = "home"; return; }
     if (t.closest("#mSearch")) { const on = document.body.classList.toggle("m-search"); if (on) { const q = $id("gq"); q && q.focus(); } return; }
     if (t.closest("#gres button")) document.body.classList.remove("m-search");
     if (t.closest("[data-mtheme]")) { $id("themeBtn").click(); const b = t.closest("[data-mtheme]"); b.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; return; }
